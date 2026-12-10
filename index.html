@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transmission alarm handbook</title>
+<meta name="claude:search" content="A searchable bilingual (Mongolian/English) field reference of common transmission network alarms for Huawei WDM/OTN, microwave and PTN, and ZTE WDM, PTN and microwave equipment. Each alarm card lists meaning, likely causes, how to check, how to resolve and how it clears. A cross-vendor table maps equivalent alarm names. Styled like a NOC alarm console with severity colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical field reference for a NOC/transmission engineer
+   IDEA: an alarm console — severity-coloured rows you search, filter and open
+   PICTURE: the working filter + alarm list itself, under a cross-vendor map
+   COLOUR and TYPE: deep console slate, severity red/orange/amber/blue; IBM Plex Sans + Mono
+   LAYOUT: title band with language switch, filter bar, alarm cards, mapping table, workflow */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0e1418);--panel:light-dark(#fff,#151d23);--ink:light-dark(#111a21,#e6edf2);--mut:light-dark(#5a6873,#93a3ae);--line:light-dark(#dbe2e7,#26323b);--hd:light-dark(#0f2330,#0a1116);--acc:light-dark(#0a6fb8,#5fb4f2);--C:#d93636;--M:#ee7a1c;--m:#d9a400;--W:#3d7fd6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+h1,h2{line-height:1.08;text-wrap:balance;margin:0}code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--hd);color:#e9f1f6}
+.th{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,5vw,46px);font-weight:700}
+.top p{color:#a9bccb;max-width:62ch;margin:12px 0 0}
+.lang{display:inline-flex;border:1px solid #3a5263;border-radius:22px;overflow:hidden;flex:none}
+.lang button{font:600 14px "IBM Plex Sans",sans-serif;min-height:44px;min-width:56px;padding:0 14px;border:0;background:transparent;color:#c9d7e1;cursor:pointer}
+.lang button[aria-pressed=true]{background:#e9f1f6;color:#0f2330}
+.lang button:focus-visible{outline:2px solid #5fb4f2;outline-offset:-2px}
+.leds{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:#c9d7e1}
+.leds span{display:inline-flex;align-items:center;gap:8px}
+.leds i{width:12px;height:12px;border-radius:50%;display:inline-block;box-shadow:0 0 10px currentColor}
+</style>
+<header class="top band"><div class="wrap">
+<div class="th">
+<h1 data-t="h1">Дамжуулах сүлжээний аларм гарын авлага</h1>
+<div class="lang" role="group" aria-label="Language"><button data-l="mn" aria-pressed="true">МН</button><button data-l="en" aria-pressed="false">EN</button></div>
+</div>
+<p data-t="lead">Huawei WDM/OTN, микродолгион, PTN болон ZTE WDM, PTN, микродолгион — түгээмэл алармын нэр, гол шалтгаан, шалгах, засах, арилгах арга.</p>
+<div class="leds">
+<span><i style="color:var(--C);background:var(--C)"></i><span data-t="sC">Ноцтой</span></span>
+<span><i style="color:var(--M);background:var(--M)"></i><span data-t="sM">Их</span></span>
+<span><i style="color:var(--m);background:var(--m)"></i><span data-t="sm">Бага</span></span>
+<span><i style="color:var(--W);background:var(--W)"></i><span data-t="sW">Анхааруулга</span></span>
+</div>
+</div></header>
+
+<style>
+.bar{background:var(--panel);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+@media(min-width:900px){.bar{position:sticky;top:0;z-index:5}}
+.bar .wrap{display:flex;flex-direction:column;gap:10px}
+.q{width:100%;font:16px "IBM Plex Sans",sans-serif;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.q:focus,.chip:focus-visible,.card summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips b{font-size:13px;color:var(--mut);font-weight:500;margin-right:4px}
+.chip{font:500 14px "IBM Plex Sans",sans-serif;min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.count{font-size:13px;color:var(--mut)}
+</style>
+<nav class="bar" aria-label="Filters"><div class="wrap">
+<input id="q" class="q" type="search" autocomplete="off">
+<div class="chips" id="fv"></div>
+<div class="chips" id="ft"></div>
+<div class="chips" id="fs"></div>
+<div class="chips" id="fc"></div>
+<div class="count" id="count"></div>
+</div></nav>
+
+<style>
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--sev);border-radius:8px}
+.card summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.card summary::-webkit-details-marker{display:none}
+.nm{font:600 17px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.tag.s{color:#fff;border:0;background:var(--sev)}
+.dsc{grid-column:1/-1;color:var(--mut);font-size:15px}
+.body{padding:0 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.body h3{font-size:13px;margin:0 0 6px;color:var(--acc);font-weight:600}
+.body ul,.body ol{margin:0;padding-left:20px;font-size:15px}.body li{margin:3px 0}
+.clr{grid-column:1/-1;background:var(--bg);border-radius:6px;padding:10px 12px;font-size:15px}
+.clr b{color:var(--acc)}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+</style>
+<main class="band"><div class="wrap">
+<div class="list" id="list"></div>
+</div></main>
+
+<style>
+.sec h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:8px}
+.sec>.wrap>p{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px 12px 16px;border-left:6px solid var(--k)}
+.step+.step{margin-top:28px}
+.step+.step::before{content:"";position:absolute;left:28px;top:-28px;height:28px;border-left:2px dashed var(--mut)}
+.step+.step::after{content:"";position:absolute;left:23px;top:-10px;border:6px solid transparent;border-top-color:var(--mut)}
+.sh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.where{font-weight:600}
+.role{font-size:12px;padding:2px 8px;border-radius:10px;color:#fff;background:var(--k);white-space:nowrap}
+.step p{margin:6px 0 8px;color:var(--mut);font-size:15px}
+.codes{display:flex;flex-wrap:wrap;gap:6px}
+.code{font:600 13px "IBM Plex Mono",monospace;min-height:36px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.code:hover{border-color:var(--acc)}.code:focus-visible{outline:2px solid var(--acc)}
+.lesson{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px}
+.lesson b{color:var(--acc)}
+</style>
+<section class="sec band" style="padding-top:0"><div class="wrap">
+<h2 data-t="chH">Аларм хэрхэн дамждаг вэ</h2>
+<p data-t="chP">Нэг гэмтэл олон аларм үүсгэдэг. Үндсэн аларм улаан, үр дагавар аларм цэнхэр. Алармын нэр дээр дарж тухайн картыг нээнэ.</p>
+<div class="tabs" id="chTabs"></div>
+<ol class="flow" id="flow"></ol>
+<div class="lesson" id="lesson"></div>
+</div></section>
+
+<style>
+.map h2{font-size:clamp(24px,3.4vw,32px);margin-bottom:8px}
+.map p{color:var(--mut);margin:0 0 18px;max-width:70ch}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;background:var(--bg)}
+td:first-child{font-weight:600}
+td code{font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:500}.stack td:empty{display:none}}
+</style>
+<section class="map band" style="padding-top:0"><div class="wrap">
+<h2 data-t="mapH">Нэг гэмтэл — өөр өөр нэр</h2>
+<p data-t="mapP">Нэг физик гэмтэл платформ бүр дээр өөр нэртэй аларм үүсгэдэг. Үйлдвэрлэгч хооронд харьцуулах, олон аларм зэрэг гарсан үед үндсэн (root) алармыг олоход ашиглана.</p>
+<table class="stack" id="maptbl"><thead><tr><th data-t="mc0">Гэмтлийн төрөл</th><th>Huawei WDM/OTN</th><th>Huawei MW (RTN)</th><th>Huawei PTN</th><th>ZTE WDM/OTN</th><th>ZTE PTN</th><th>ZTE MW</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="sec band" style="padding-top:0"><div class="wrap">
+<h2 data-t="pwH">Ердийн оптик ба радио утгууд</h2>
+<p data-t="pwP">«Энэ чадал хэвийн үү?» гэдэгт хурдан хариулах лавлах. Ердийн утга — самбарын datasheet болон NMS-ийн босгоор баталгаажуулна уу.</p>
+<table class="stack" id="pwTbl"><thead><tr><th data-t="p0">Төрөл</th><th data-t="p1">Tx (гаралт)</th><th data-t="p2">Rx муж / мэдрэмж</th><th data-t="p3">Тайлбар</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.rules div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.rules h3{margin:0 0 6px;font-size:17px}
+.rules ol,.rules ul{margin:0;padding-left:20px;font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:22px;max-width:80ch}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="font-size:clamp(24px,3.4vw,32px);margin-bottom:16px" data-t="wfH">Ерөнхий ажлын дараалал</h2>
+<div class="rules">
+<div data-t="wf1"></div>
+<div data-t="wf2"></div>
+<div data-t="wf3"></div>
+</div>
+<p class="note" data-t="note"></p>
+</div></section>
+
+<script>
+{
+const EN=[
+{n:"R_LOS",v:"Huawei",t:"WDM",s:"C",d:"Receive loss of signal — no light or input power below receiver sensitivity on an optical port (OTU client/line, OA, FIU).",
+r:["Fiber cut or fiber pulled out","Upstream laser off / TX board fault / upstream R_LOS","Dirty or loose connector, bad patch cord","Span loss too high, wrong attenuator","Wrong fiber connection (TX/RX swapped, wrong port)"],
+k:["Query input optical power on the port (NCE: Performance → current optical power)","Check upstream NE: TX power, laser status, TF/LSR alarms","Measure power with an optical power meter at ODF","Run OTDR on the span if line side; compare to baseline","Inspect and clean connectors with a fiber scope"],
+f:["Repair/splice the fiber or reroute to spare core","Clean or replace patch cords and connectors","Turn on / replace upstream laser or board","Adjust attenuation so input is within the receiver range"],
+cl:"Auto-clears once the received power is above the LOS threshold."},
+{n:"R_LOF",v:"Huawei",t:"WDM",s:"C",d:"Receive loss of frame — light present but frame alignment cannot be found (SDH/OTN client or line).",
+r:["Rate or service type mismatch between ends","Very high bit errors / low OSNR","Wrong fiber connected (signal from another service)","Board or optical module fault"],
+k:["Compare configured service type/rate at both ends","Check input power and BEFFEC/BER performance","Trace fiber and confirm wavelength/port","Do a hardware loopback test with attenuator"],
+f:["Correct service type/rate configuration","Fix power/OSNR problems","Correct fiber connection","Replace optical module or board"],cl:"Auto-clears when frame alignment recovers."},
+{n:"OTU_LOF / OTU_LOM",v:"Huawei",t:"WDM",s:"C",d:"OTUk loss of frame / loss of multiframe on the line side of an OTU or line board.",
+r:["Low OSNR, dispersion or PMD problems","Mismatched FEC mode or OTU rate between ends","Wavelength cross-connection error at ROADM/mux","Board fault"],
+k:["Check BEFFEC_EXC and pre-FEC BER history","Check FEC type (AFEC/SDFEC/standard) on both ends","Verify wavelength path, mux/demux ports","Check OSNR with OSA if available"],
+f:["Set matching FEC/rate","Correct wavelength connection","Fix power/OSNR (see BEFFEC_EXC)","Replace faulty board"],cl:"Auto-clears after OTU framing restores."},
+{n:"OTU_AIS / ODUk_PM_AIS",v:"Huawei",t:"WDM",s:"m",d:"Alarm indication signal — the upstream equipment sent an all-ones/maintenance signal because it lost its own input.",
+r:["Upstream R_LOS / LOF / OTU_LOF on the same path","Upstream client signal fail","Cross-connection not configured upstream"],
+k:["Trace the path upstream to find the NE with LOS/LOF","Check ODUk cross-connections along the path"],
+f:["Fix the upstream root alarm; AIS is only a consequence"],cl:"Auto-clears when the upstream fault is fixed."},
+{n:"OTU_BDI / ODUk_PM_BDI",v:"Huawei",t:"WDM",s:"m",d:"Backward defect indication — the far end reports it is receiving a defect from this NE's direction.",
+r:["Far end has LOS/LOF/AIS on signal from us","Our transmit path fault (fiber, laser, mux)"],
+k:["Check alarms on the opposite NE receiving port","Check our TX power and the fiber in the TX direction"],
+f:["Fix the fault on the far-end receive direction"],cl:"Auto-clears when far-end defect clears."},
+{n:"ODUk_PM_DEG / ODUk_PM_EXC",v:"Huawei",t:"WDM",s:"m",d:"Signal degraded / excessive errors in ODUk path monitoring (post-FEC BIP errors over threshold).",
+r:["OSNR degraded or power out of range","Dirty connector, bending","Dispersion/PMD, aging laser","Board fault"],
+k:["Check BEFFEC and FEC-corrected error counters","Check input power on every board along the path","Check performance history for start time"],
+f:["Clean connectors, fix bends","Adjust powers / amplifier gain","Replace degraded module/board"],cl:"Auto-clears when errors fall below threshold (may take one monitoring period)."},
+{n:"ODUk_PM_OCI / ODUk_PM_LCK",v:"Huawei",t:"WDM",s:"m",d:"Open connection indication (no cross-connect upstream) / locked (path administratively locked for test).",
+r:["Missing or deleted ODUk cross-connection","Path set to LCK by maintenance"],k:["Check cross-connections and service status upstream","Check maintenance/lock settings"],
+f:["Recreate cross-connection","Release LCK after test"],cl:"Auto-clears after configuration is corrected."},
+{n:"ODUk_PM_TIM / OTU_TIM",v:"Huawei",t:"WDM",s:"m",d:"Trail trace identifier mismatch — received TTI differs from expected.",
+r:["Wrong fiber/wavelength connected","TTI configured wrongly on one end"],k:["Compare sent/expected TTI at both ends","Verify fiber/wavelength routing"],
+f:["Correct connection or TTI configuration","Disable TIM detection if not used"],cl:"Auto-clears when TTI matches."},
+{n:"BEFFEC_EXC",v:"Huawei",t:"WDM",s:"M",d:"Bit errors before FEC exceed threshold — FEC still corrects, but margin is shrinking. Early warning of service hit.",
+r:["Low OSNR: too many amplifiers, amplifier gain too low/high","Input power too low or too high","Dirty connectors, high span loss","Chromatic dispersion/PMD (non-coherent)","Laser wavelength drift, board aging"],
+k:["Check pre-FEC BER trend (24-h history)","Check input power at OTU and each OA along the path","Check OSNR with OSA, compare to commissioning data","Check for recent fiber work on the span"],
+f:["Clean connectors, fix span loss","Tune OA gain / VOA to optimize power","Adjust DCM (non-coherent)","Replace the OTU board if one channel only"],cl:"Auto-clears when pre-FEC BER drops below threshold."},
+{n:"IN_PWR_LOW / IN_PWR_HIGH",v:"Huawei",t:"WDM",s:"M",d:"Input optical power below the lower / above the upper threshold of the board.",
+r:["Span loss increased (bend, dirty connector, splice)","Upstream output power changed","Wrong or missing attenuator","Threshold set wrong"],
+k:["Compare current input power with threshold and commissioning value","Check upstream output power","Measure with power meter; OTDR for span changes"],
+f:["Clean/repair fiber; add or remove attenuator","Adjust upstream OA gain or VOA","Correct the threshold if it was wrong"],cl:"Auto-clears when power is back in range."},
+{n:"OUT_PWR_ABN",v:"Huawei",t:"WDM",s:"M",d:"Output optical power abnormal on an OA or OTU — outside the expected range.",
+r:["Input power abnormal","Laser aging / pump fault","Gain setting wrong"],k:["Check input power and gain","Check laser bias current and temperature"],
+f:["Correct input power or gain","Replace board"],cl:"Auto-clears when output is normal."},
+{n:"MUT_LOS",v:"Huawei",t:"WDM",s:"C",d:"Loss of multiplexed (main path) signal at an amplifier/FIU input — the whole line span is down.",
+r:["Line fiber cut","Upstream OA or FIU fault","Disconnected patch on the line side"],
+k:["Check OSC alarms on the same span (OSC_LOS together = fiber cut)","OTDR from both ends to locate the break","Check upstream OA output power"],
+f:["Dispatch fiber team to repair the cut","Switch to OLP protected path if available","Replace upstream OA"],cl:"Auto-clears when line power restores; ALS/APR then restores amplifiers."},
+{n:"OSC_LOS",v:"Huawei",t:"WDM",s:"M",d:"Optical supervisory channel lost — supervisory channel (1510 nm) not received; NE management via this span may break.",
+r:["Line fiber cut (usually with MUT_LOS)","OSC board/module fault","Dirty connector on OSC/FIU"],k:["Check whether MUT_LOS is also present","Check OSC receive power"],
+f:["Repair fiber","Clean connectors, replace OSC module"],cl:"Auto-clears when OSC signal returns."},
+{n:"OA_LOW_GAIN",v:"Huawei",t:"WDM",s:"M",d:"Optical amplifier actual gain is lower than the configured gain.",
+r:["Pump laser aging","Input power too high (saturation)","Board fault"],k:["Check input, output, gain and pump current"],
+f:["Reduce input power","Replace amplifier board"],cl:"Auto-clears when gain is normal."},
+{n:"TF / LSR_WILL_DIE",v:"Huawei",t:"WDM",s:"C",d:"Transmit failure / laser will die soon — the laser has failed or its bias current shows end of life.",
+r:["Laser aging","Module fault","Temperature too high"],k:["Check laser bias current, TX power, board temperature"],
+f:["Replace optical module or board in a maintenance window","Plan proactive replacement for LSR_WILL_DIE"],cl:"Clears after replacement."},
+{n:"TEMP_OVER",v:"Huawei",t:"WDM",s:"M",d:"Board or NE temperature over threshold.",
+r:["Fan failure or dirty air filter","Room air-conditioning fault","Blocked airflow"],k:["Check FAN alarms and room temperature","Inspect air filter"],
+f:["Clean/replace filter, fix fans","Fix site cooling"],cl:"Auto-clears when temperature drops."},
+{n:"POWER_FAIL / FAN_FAIL",v:"Huawei",t:"WDM",s:"M",d:"Power input/PIU failure on one feed, or fan tray fault.",
+r:["One DC feed off, breaker tripped","PIU board fault","Fan tray failure"],k:["Measure -48 V on both feeds","Check breakers, PIU and fan status"],
+f:["Restore feed / replace breaker or PIU","Replace fan tray"],cl:"Auto-clears after repair."},
+{n:"BD_STATUS / HARD_BAD",v:"Huawei",t:"WDM",s:"C",d:"Board not in position / not communicating, or board hardware failure.",
+r:["Board pulled out or not seated","Board crashed or hardware fault","Board type mismatch with configuration"],
+k:["Check board LEDs and logical vs physical board","Check if a reset has been done"],
+f:["Re-seat the board","Cold reset, then replace if fault remains","Correct logical board configuration"],cl:"Auto-clears when board works normally."},
+{n:"NE_COMMU_BREAK",v:"Huawei",t:"WDM",s:"C",d:"NMS (NCE/U2000) cannot communicate with the NE — no management, traffic may be fine.",
+r:["DCN/ECC path broken (OSC down, fiber cut)","GNE or DCN router/switch problem","NE control board (SCC) fault or power off"],
+k:["Ping the GNE and check other NEs behind it","Check OSC/ECC alarms on neighbours","Check site power"],
+f:["Restore DCN/OSC link","Reset or replace control board","Fix GNE IP routing"],cl:"Auto-clears when communication restores; resync alarms afterwards."},
+{n:"OLP_PS",v:"Huawei",t:"WDM",s:"M",d:"Optical line protection switched — traffic moved from working to protection fiber.",
+r:["Working line fiber failed or degraded","Manual/forced switch"],k:["Check OLP input powers on both paths","Check switch log"],
+f:["Repair the working fiber","Clear manual switch after maintenance"],cl:"Clears when traffic returns (revertive) or after manual switch back; event may need acknowledge."},
+{n:"MW_LOF",v:"Huawei",t:"MW",s:"C",d:"Microwave frame lost — radio link down on the IF/modem side.",
+r:["Bad weather fading (rain, ducting)","Antenna misalignment (wind)","ODU fault or TX muted at far end","Obstruction in path","Configuration mismatch (frequency, modulation, channel)"],
+k:["Check RSL vs designed value at both ends","Check far-end TX power and ODU alarms","Check config: TX/RX frequency, T/R spacing, channel spacing, polarization","Check weather and RSL history"],
+f:["Realign antenna","Replace ODU / IF cable","Correct configuration","Wait for fading to pass if propagation-related"],cl:"Auto-clears when the link frames up."},
+{n:"MW_RDI",v:"Huawei",t:"MW",s:"m",d:"Microwave remote defect indication — the far end is receiving a defect from this end.",
+r:["Far end has MW_LOF/BER","Local TX fault or muted"],k:["Check far-end alarms","Check local TX power"],f:["Fix the far-end receive problem"],cl:"Auto-clears."},
+{n:"MW_BER_EXC / MW_BER_SD",v:"Huawei",t:"MW",s:"M",d:"Radio bit error rate excessive / signal degraded.",
+r:["Fading, interference","Low RSL","XPIC/polarization issue","ODU/IF fault"],
+k:["Check RSL and MSE/SNR","Scan for interference (mute far-end TX, check RSL)","Check IF cable connectors"],
+f:["Realign antenna","Change frequency if interfered","Repair weatherproofing/IF cable"],cl:"Auto-clears."},
+{n:"RADIO_RSL_LOW",v:"Huawei",t:"MW",s:"M",d:"Received signal level below threshold.",
+r:["Fading, rain","Misalignment","Far-end TX power low","Wet/damaged waveguide or radome"],k:["Compare RSL with link budget","Check far-end TSL"],
+f:["Realign, repair feeder","Adjust ATPC/TX power"],cl:"Auto-clears when RSL recovers."},
+{n:"AM_DOWNSHIFT",v:"Huawei",t:"MW",s:"W",d:"Adaptive modulation shifted to a lower modulation — capacity reduced.",
+r:["Fading / rain","Interference","Low RSL"],k:["Check current modulation, RSL and MSE history"],
+f:["Usually propagation — monitor; if permanent, realign or re-plan"],cl:"Auto-clears when modulation returns to reference."},
+{n:"IF_CABLE_OPEN",v:"Huawei",t:"MW",s:"C",d:"IF cable between IDU and ODU open/short — ODU not powered.",
+r:["Damaged cable, water in connector","Loose connector","IF board fault"],k:["Measure IF cable, check connectors and lightning arrestor"],
+f:["Re-terminate or replace IF cable","Replace IF board"],cl:"Auto-clears."},
+{n:"MW_LIM",v:"Huawei",t:"MW",s:"M",d:"Link ID mismatch — received link ID differs from expected (wrong far end or interference).",
+r:["Link ID configured differently","Receiving another hop"],k:["Compare TX/expected link ID both ends"],f:["Correct link ID or frequency"],cl:"Auto-clears."},
+{n:"RPS_INDI",v:"Huawei",t:"MW",s:"W",d:"Radio 1+1 protection switch indication — traffic on the standby channel.",
+r:["Main IF/ODU fault","Fading on main","Manual switch"],k:["Check alarms on main channel"],f:["Repair main channel; clear manual switch"],cl:"Clears when traffic returns to main."},
+{n:"ETH_LOS",v:"Huawei",t:"MW",s:"C",d:"Ethernet port lost link (copper or SFP).",
+r:["Cable or SFP fault","Far-end port down","Speed/duplex mismatch"],k:["Check port, SFP power, far-end device"],
+f:["Replace cable/SFP","Fix negotiation settings"],cl:"Auto-clears."},
+{n:"LOS (Loss of signal)",v:"ZTE",t:"WDM",s:"C",d:"No optical input on OTU/OA/OBA/OPA port (ZXONE/ZXWM). Same meaning as Huawei R_LOS.",
+r:["Fiber cut, unplugged patch","Upstream laser off","High loss, dirty connector"],
+k:["Query input power in U31/ZENIC ONE","Check upstream TX and fiber with power meter/OTDR"],
+f:["Repair fiber, clean connectors","Restore upstream transmitter"],cl:"Auto-clears."},
+{n:"OTUk_LOF / OTUk_LOM",v:"ZTE",t:"WDM",s:"C",d:"OTU loss of frame / multiframe on the line side.",
+r:["FEC or rate mismatch","Low OSNR, high BER","Wrong wavelength connection"],k:["Check FEC mode both ends","Check pre-FEC BER and power"],
+f:["Match FEC/rate","Fix power/OSNR"],cl:"Auto-clears."},
+{n:"ODUk_AIS / ODUk_BDI",v:"ZTE",t:"WDM",s:"m",d:"Downstream AIS / backward defect — consequential alarms of a fault elsewhere on the path.",
+r:["Upstream LOS/LOF","Far end receiving a defect"],k:["Trace to the upstream/remote root alarm"],f:["Fix the root alarm"],cl:"Auto-clears."},
+{n:"FEC pre-correction BER over threshold",v:"ZTE",t:"WDM",s:"M",d:"Pre-FEC BER exceeded threshold (BER_SD/FEC_EXC style) — margin reducing.",
+r:["OSNR, power, dispersion issues","Dirty connectors","Module aging"],k:["Check pre-FEC BER trend and powers along path"],
+f:["Clean, adjust gain/attenuation","Replace module"],cl:"Auto-clears."},
+{n:"Input optical power over/under threshold",v:"ZTE",t:"WDM",s:"M",d:"Received power higher or lower than the configured threshold (IOP high/low).",
+r:["Span loss change","Upstream power change","Wrong attenuator"],k:["Compare with threshold and baseline"],f:["Correct loss or power"],cl:"Auto-clears."},
+{n:"OSC LOS",v:"ZTE",t:"WDM",s:"M",d:"Supervisory channel (OSC) not received on the span.",
+r:["Line fiber cut","OSC module fault"],k:["Check line LOS on OA/OBA too"],f:["Repair fiber or OSC module"],cl:"Auto-clears."},
+{n:"APR/ALS active (Laser shutdown)",v:"ZTE",t:"WDM",s:"M",d:"Automatic power reduction / laser shutdown triggered to protect against open fiber.",
+r:["Line LOS on the reverse direction","Fiber break"],k:["Check line LOS both directions"],f:["Repair fiber; APR restores automatically"],cl:"Auto-clears when line restored."},
+{n:"Laser bias current over threshold",v:"ZTE",t:"WDM",s:"M",d:"Laser bias current exceeds threshold — aging laser, possible upcoming failure.",
+r:["Laser aging","Temperature high"],k:["Check bias current trend and temperature"],f:["Schedule module replacement"],cl:"Clears after replacement."},
+{n:"OLP switch / OP protection switch",v:"ZTE",t:"WDM",s:"M",d:"Line or channel protection switched to the standby path.",
+r:["Working fiber failed or degraded","Manual switch"],k:["Check OLP input powers"],f:["Repair working path, clear manual commands"],cl:"Clears on revert or manual switch back."},
+{n:"Board offline / Board not in position",v:"ZTE",t:"WDM",s:"C",d:"Board missing, not communicating with the NCP/control board, or failed.",
+r:["Board pulled/unseated","Board crash, hardware fault"],k:["Check LEDs, slot config"],f:["Re-seat, reset, replace"],cl:"Auto-clears."},
+{n:"NE disconnected (Link down to NMS)",v:"ZTE",t:"WDM",s:"C",d:"U31/ZENIC ONE lost management connection to the NE.",
+r:["DCN/OSC/ECC break","GNE or router problem","NCP board fault, power off"],k:["Ping GNE, check neighbours' OSC"],f:["Restore DCN path, reset NCP"],cl:"Auto-clears; resync alarms."},
+{n:"Port LOS / Ethernet link down",v:"ZTE",t:"PTN",s:"C",d:"Physical port lost signal (GE/10GE/100GE optical or electrical) on ZXCTN.",
+r:["Fiber or cable fault","SFP fault or wrong type (SM/MM, wavelength)","Far-end port shut down","Rx power out of range"],
+k:["Check port Rx/Tx optical power (DDM)","Check far-end port status and config","Loop test with attenuator"],
+f:["Replace fiber/SFP","Enable far-end port","Correct SFP type"],cl:"Auto-clears."},
+{n:"Tunnel/PW CCM LOC",v:"ZTE",t:"PTN",s:"C",d:"Loss of continuity — MPLS-TP OAM CCM packets not received from the peer MEP on an LSP tunnel or PW.",
+r:["Physical link down along the path","Tunnel or PW deleted/misconfigured","MEP ID / MEG ID / CCM interval mismatch","Congestion dropping OAM"],
+k:["Check physical alarms along the tunnel path","Compare MEG ID, MEP IDs, CCM period at both ends","Check tunnel/PW label configuration"],
+f:["Fix physical link","Correct OAM parameters","Re-create service config"],cl:"Auto-clears when CCM is received again."},
+{n:"MEP RDI",v:"ZTE",t:"PTN",s:"m",d:"Remote defect — the peer MEP reports it is not receiving our CCM.",
+r:["Fault in the forward direction from this end"],k:["Check peer MEP alarms (LOC)"],f:["Fix the forward-direction fault"],cl:"Auto-clears."},
+{n:"Unexpected MEP / MEG level / Mismerge",v:"ZTE",t:"PTN",s:"M",d:"OAM configuration mismatch — CCM received with wrong MEP ID, MEG ID or level.",
+r:["Wrong OAM configuration","Label crossing between services"],k:["Compare OAM config at both ends"],f:["Correct OAM configuration"],cl:"Auto-clears."},
+{n:"Tunnel APS switch",v:"ZTE",t:"PTN",s:"M",d:"1:1 linear protection switched from working to protection tunnel.",
+r:["Working tunnel LOC/SD","Manual/forced switch"],k:["Check alarms on working tunnel path"],f:["Repair working path; clear manual commands"],cl:"Clears after revert."},
+{n:"CRC / FCS error over threshold",v:"ZTE",t:"PTN",s:"m",d:"Port receiving errored frames above threshold.",
+r:["Dirty connector, low Rx power","Bad cable","Duplex mismatch (electrical)"],k:["Check Rx power and error counters"],f:["Clean/replace fiber or SFP","Fix duplex"],cl:"Auto-clears below threshold."},
+{n:"E1 LOS / AIS (CES)",v:"ZTE",t:"PTN",s:"M",d:"E1 tributary on a CES service has no signal or receives AIS.",
+r:["Cable fault at DDF","Customer/BTS equipment off","Impedance (75/120 Ω) mismatch"],k:["Loop at DDF to test both directions"],
+f:["Repair cable, match impedance"],cl:"Auto-clears."},
+{n:"Clock source lost / PTP unlocked",v:"ZTE",t:"PTN",s:"M",d:"Frequency (SyncE) or time (1588v2 PTP) synchronization lost; NE in holdover/free-run.",
+r:["Reference port down","SSM quality changed","PTP master unreachable, asymmetry"],
+k:["Check clock source priority list and SSM","Check PTP state and offset"],f:["Restore reference link","Fix clock config/priorities"],cl:"Auto-clears when locked."},
+{n:"Board offline / Temperature / Fan",v:"ZTE",t:"PTN",s:"M",d:"Equipment alarms on ZXCTN — board missing/fault, high temperature, fan fault.",
+r:["Hardware fault, poor cooling"],k:["Check board LEDs, fan status, site temperature"],f:["Re-seat/replace, clean filters"],cl:"Auto-clears."},
+{n:"Radio LOF (Modem loss of frame)",v:"ZTE",t:"MW",s:"C",d:"Microwave link down on ZXMW NR series — modem cannot lock to the received frame.",
+r:["Fading, misalignment, obstruction","ODU fault or far-end TX mute","Frequency/modulation mismatch"],
+k:["Check RSL both ends vs plan","Check ODU and IF alarms","Compare radio configuration"],f:["Realign, replace ODU/IF cable, correct config"],cl:"Auto-clears."},
+{n:"RSL below threshold",v:"ZTE",t:"MW",s:"M",d:"Received signal level below configured threshold.",
+r:["Fading, misalignment","Feeder fault","Far-end TX power low"],k:["Compare RSL with link budget; check history"],f:["Realign, repair feeder, adjust ATPC"],cl:"Auto-clears."},
+{n:"ODU communication failure",v:"ZTE",t:"MW",s:"C",d:"IDU cannot talk to the ODU.",
+r:["IF cable fault","ODU power fault","ODU hardware fault"],k:["Check IF cable, ODU voltage"],f:["Repair cable, replace ODU"],cl:"Auto-clears."},
+{n:"ACM downshift",v:"ZTE",t:"MW",s:"W",d:"Adaptive coding and modulation reduced the modulation level.",
+r:["Fading, interference"],k:["Check modulation, MSE and RSL trend"],f:["Monitor; realign or replan if persistent"],cl:"Auto-clears."},
+{n:"Radio BER high / Remote defect",v:"ZTE",t:"MW",s:"M",d:"Radio link errors high, or far end reports receive defect.",
+r:["Low RSL, interference","Far-end fault"],k:["Check RSL/MSE, far-end alarms","Interference scan"],f:["Realign, change frequency, fix far end"],cl:"Auto-clears."},
+{n:"XPIC loss",v:"ZTE",t:"MW",s:"M",d:"Cross-polarization interference cancellation lost — affects both H and V channels in XPIC config.",
+r:["XPIC cable fault","Polarization misalignment","One channel down"],k:["Check XPIC cable and XPD value"],f:["Fix cable, re-align polarization"],cl:"Auto-clears."}
+];
+
+const AC="Автоматаар арилна.";
+const MN=[
+{d:"Хүлээн авах дохио алдагдсан — оптик порт дээр гэрэл ирэхгүй эсвэл оролтын чадал хүлээн авагчийн мэдрэмжээс доогуур (OTU client/line, OA, FIU).",
+r:["Файбер тасарсан эсвэл салсан","Upstream лазер унтарсан / TX самбарын гэмтэл / upstream-д R_LOS байгаа","Коннектор бохир эсвэл сул, патч корд муу","Span-ий алдагдал хэт их, аттенюатор буруу","Файбер буруу холбогдсон (TX/RX солигдсон, буруу порт)"],
+k:["Порт дээрх оролтын оптик чадлыг шалгах (NCE: Performance → current optical power)","Upstream NE-ийн TX чадал, лазерын төлөв, TF/LSR алармыг шалгах","ODF дээр оптик чадал хэмжигчээр хэмжих","Line тал бол span дээр OTDR хийж, суурь утгатай харьцуулах","Коннекторыг файбер микроскопоор шалгаж цэвэрлэх"],
+f:["Файберыг засах/гагнах эсвэл нөөц судал руу шилжүүлэх","Патч корд, коннекторыг цэвэрлэх эсвэл солих","Upstream лазерыг асаах эсвэл самбарыг солих","Оролтын чадал хүлээн авагчийн мужид орохоор аттенюаци тохируулах"],
+cl:"Хүлээн авсан чадал LOS босгоос дээш гармагц автоматаар арилна."},
+{d:"Хүлээн авах фрейм алдагдсан — гэрэл ирж байгаа ч фреймийн синхрон олдохгүй байна (SDH/OTN client эсвэл line).",
+r:["Хоёр талын хурд эсвэл үйлчилгээний төрөл таарахгүй","Битийн алдаа маш их / OSNR бага","Буруу файбер холбогдсон (өөр үйлчилгээний дохио)","Самбар эсвэл оптик модулийн гэмтэл"],
+k:["Хоёр талын үйлчилгээний төрөл/хурдны тохиргоог харьцуулах","Оролтын чадал, BEFFEC/BER гүйцэтгэлийг шалгах","Файберыг мөрдөж, долгионы урт/портыг баталгаажуулах","Аттенюатортой hardware loopback тест хийх"],
+f:["Үйлчилгээний төрөл/хурдны тохиргоог засах","Чадал/OSNR-ийн асуудлыг засах","Файберын холболтыг засах","Оптик модуль эсвэл самбарыг солих"],cl:"Фреймийн синхрон сэргэхэд автоматаар арилна."},
+{d:"OTU эсвэл line самбарын line талд OTUk фрейм / мультифрейм алдагдсан.",
+r:["OSNR бага, дисперс эсвэл PMD-ийн асуудал","Хоёр талын FEC горим эсвэл OTU хурд таарахгүй","ROADM/mux дээр долгионы урт буруу холбогдсон","Самбарын гэмтэл"],
+k:["BEFFEC_EXC болон pre-FEC BER түүхийг шалгах","Хоёр талын FEC төрлийг (AFEC/SDFEC/standard) шалгах","Долгионы замыг, mux/demux портыг шалгах","Боломжтой бол OSA-аар OSNR хэмжих"],
+f:["FEC/хурдыг ижил болгох","Долгионы холболтыг засах","Чадал/OSNR-ийг засах (BEFFEC_EXC-г үз)","Гэмтэлтэй самбарыг солих"],cl:"OTU фрейм сэргэхэд автоматаар арилна."},
+{d:"Аларм заагч дохио (AIS) — upstream төхөөрөмж өөрийн оролтыг алдсан тул бүгд-1/засварын дохио илгээж байна.",
+r:["Тухайн зам дээр upstream-д R_LOS / LOF / OTU_LOF байгаа","Upstream client дохио алдагдсан","Upstream-д cross-connection тохируулаагүй"],
+k:["Замыг upstream чиглэлд мөрдөж LOS/LOF-той NE-г олох","Зам дагуух ODUk cross-connection-уудыг шалгах"],
+f:["Upstream дахь үндсэн алармыг засах; AIS бол зөвхөн үр дагавар"],cl:"Upstream гэмтэл засагдахад автоматаар арилна."},
+{d:"Буцах гэмтлийн заалт (BDI) — эсрэг тал энэ NE-ийн чиглэлээс гэмтэлтэй дохио хүлээн авч байгааг мэдээлж байна.",
+r:["Эсрэг тал манай дохион дээр LOS/LOF/AIS-тэй","Манай дамжуулах замын гэмтэл (файбер, лазер, mux)"],
+k:["Эсрэг NE-ийн хүлээн авах порт дээрх алармыг шалгах","Манай TX чадал болон TX чиглэлийн файберыг шалгах"],
+f:["Эсрэг талын хүлээн авах чиглэлийн гэмтлийг засах"],cl:"Эсрэг талын гэмтэл арилахад автоматаар арилна."},
+{d:"ODUk замын хяналтад дохио доройтсон / алдаа хэт их (FEC-ийн дараах BIP алдаа босгоос давсан).",
+r:["OSNR муудсан эсвэл чадал мужаас гарсан","Коннектор бохир, файбер нугаларсан","Дисперс/PMD, лазер хуучирсан","Самбарын гэмтэл"],
+k:["BEFFEC болон FEC-ээр зассан алдааны тоолуурыг шалгах","Зам дагуух самбар бүрийн оролтын чадлыг шалгах","Гүйцэтгэлийн түүхээс эхэлсэн цагийг олох"],
+f:["Коннектор цэвэрлэх, нугалааг засах","Чадал / өсгөгчийн gain тохируулах","Муудсан модуль/самбарыг солих"],cl:"Алдаа босгоос доош буухад автоматаар арилна (нэг хяналтын үе шаардаж болно)."},
+{d:"Нээлттэй холболтын заалт (upstream-д cross-connect байхгүй) / түгжигдсэн (тест хийхээр замыг удирдлагаар түгжсэн).",
+r:["ODUk cross-connection байхгүй эсвэл устгагдсан","Засварын үед замыг LCK болгосон"],k:["Upstream дахь cross-connection, үйлчилгээний төлөвийг шалгах","Засвар/түгжээний тохиргоог шалгах"],
+f:["Cross-connection-ийг дахин үүсгэх","Тестийн дараа LCK-г чөлөөлөх"],cl:"Тохиргоо засагдахад автоматаар арилна."},
+{d:"Замын мөрийн танигч (TTI) таарахгүй — хүлээн авсан TTI хүлээгдэж буйгаас ялгаатай.",
+r:["Буруу файбер/долгион холбогдсон","Нэг талд TTI буруу тохируулсан"],k:["Хоёр талын илгээсэн/хүлээгдэж буй TTI-г харьцуулах","Файбер/долгионы чиглэлийг шалгах"],
+f:["Холболт эсвэл TTI тохиргоог засах","Ашигладаггүй бол TIM илрүүлэлтийг унтраах"],cl:"TTI таарахад автоматаар арилна."},
+{d:"FEC-ийн өмнөх битийн алдаа босгоос давсан — FEC засаж байгаа ч нөөц багасаж байна. Үйлчилгээ тасрахаас өмнөх сэрэмжлүүлэг.",
+r:["OSNR бага: өсгөгч олон, gain хэт бага/өндөр","Оролтын чадал хэт бага эсвэл хэт өндөр","Коннектор бохир, span-ий алдагдал өндөр","Хроматик дисперс/PMD (non-coherent)","Лазерын долгион шилжсэн, самбар хуучирсан"],
+k:["Pre-FEC BER-ийн чиг хандлагыг шалгах (24 цагийн түүх)","OTU болон зам дагуух OA бүрийн оролтын чадлыг шалгах","OSA-аар OSNR хэмжиж, commissioning утгатай харьцуулах","Тухайн span дээр саяхан файберын ажил хийгдсэн эсэхийг шалгах"],
+f:["Коннектор цэвэрлэх, span-ий алдагдлыг засах","OA gain / VOA тохируулж чадлыг оновчлох","DCM тохируулах (non-coherent)","Зөвхөн нэг суваг бол OTU самбарыг солих"],cl:"Pre-FEC BER босгоос доош буухад автоматаар арилна."},
+{d:"Оролтын оптик чадал самбарын доод босгоос бага / дээд босгоос их.",
+r:["Span-ий алдагдал нэмэгдсэн (нугалаа, бохир коннектор, гагнаас)","Upstream гаралтын чадал өөрчлөгдсөн","Аттенюатор буруу эсвэл байхгүй","Босго буруу тохируулсан"],
+k:["Одоогийн оролтын чадлыг босго болон commissioning утгатай харьцуулах","Upstream гаралтын чадлыг шалгах","Чадал хэмжигчээр хэмжих; span өөрчлөгдсөн эсэхийг OTDR-ээр шалгах"],
+f:["Файбер цэвэрлэх/засах; аттенюатор нэмэх эсвэл хасах","Upstream OA gain эсвэл VOA тохируулах","Босго буруу байсан бол засах"],cl:"Чадал мужид орж ирэхэд автоматаар арилна."},
+{d:"OA эсвэл OTU-ийн гаралтын оптик чадал хэвийн бус — хүлээгдэж буй мужаас гадуур.",
+r:["Оролтын чадал хэвийн бус","Лазер хуучирсан / pump-ийн гэмтэл","Gain-ий тохиргоо буруу"],k:["Оролтын чадал болон gain-ийг шалгах","Лазерын bias гүйдэл, температурыг шалгах"],
+f:["Оролтын чадал эсвэл gain-ийг засах","Самбарыг солих"],cl:"Гаралт хэвийн болоход автоматаар арилна."},
+{d:"Өсгөгч/FIU-ийн оролтод мультиплекслэгдсэн (үндсэн замын) дохио алдагдсан — line span бүхэлдээ унасан.",
+r:["Line файбер тасарсан","Upstream OA эсвэл FIU гэмтсэн","Line талын патч салсан"],
+k:["Тухайн span дээрх OSC алармыг шалгах (OSC_LOS хамт байвал = файбер тасарсан)","Тасархайг олохын тулд хоёр талаас OTDR хийх","Upstream OA-ийн гаралтын чадлыг шалгах"],
+f:["Файберын багийг тасархай засахаар гаргах","Боломжтой бол OLP хамгаалалттай зам руу шилжүүлэх","Upstream OA-г солих"],cl:"Line чадал сэргэхэд автоматаар арилна; дараа нь ALS/APR өсгөгчүүдийг сэргээнэ."},
+{d:"Оптик хяналтын суваг (OSC, 1510 нм) хүлээн авахгүй байна; энэ span-аар дамжих NE-ийн удирдлага тасарч болно.",
+r:["Line файбер тасарсан (ихэвчлэн MUT_LOS-той хамт)","OSC самбар/модулийн гэмтэл","OSC/FIU дээрх коннектор бохир"],k:["MUT_LOS бас байгаа эсэхийг шалгах","OSC-ийн хүлээн авах чадлыг шалгах"],
+f:["Файберыг засах","Коннектор цэвэрлэх, OSC модулийг солих"],cl:"OSC дохио сэргэхэд автоматаар арилна."},
+{d:"Оптик өсгөгчийн бодит gain тохируулсан gain-ээс бага байна.",
+r:["Pump лазер хуучирсан","Оролтын чадал хэт өндөр (ханалт)","Самбарын гэмтэл"],k:["Оролт, гаралт, gain болон pump гүйдлийг шалгах"],
+f:["Оролтын чадлыг бууруулах","Өсгөгч самбарыг солих"],cl:"Gain хэвийн болоход автоматаар арилна."},
+{d:"Дамжуулалт амжилтгүй / лазер удахгүй эвдэрнэ — лазер гэмтсэн эсвэл bias гүйдэл нь ашиглалтын хугацаа дуусч буйг харуулж байна.",
+r:["Лазер хуучирсан","Модулийн гэмтэл","Температур хэт өндөр"],k:["Лазерын bias гүйдэл, TX чадал, самбарын температурыг шалгах"],
+f:["Засварын цонхонд оптик модуль эсвэл самбарыг солих","LSR_WILL_DIE гарвал урьдчилан солихоор төлөвлөх"],cl:"Солисны дараа арилна."},
+{d:"Самбар эсвэл NE-ийн температур босгоос давсан.",
+r:["Сэнс гэмтсэн эсвэл агаарын шүүлтүүр бохир","Өрөөний агааржуулагч гэмтсэн","Агаарын урсгал хаагдсан"],k:["FAN аларм болон өрөөний температурыг шалгах","Агаарын шүүлтүүрийг үзэх"],
+f:["Шүүлтүүр цэвэрлэх/солих, сэнсийг засах","Станцын хөргөлтийг засах"],cl:"Температур буурахад автоматаар арилна."},
+{d:"Нэг тэжээлийн оролт/PIU гэмтсэн, эсвэл сэнсний тавиурын гэмтэл.",
+r:["Нэг DC тэжээл тасарсан, автомат таслуур унасан","PIU самбарын гэмтэл","Сэнсний тавиур гэмтсэн"],k:["Хоёр тэжээл дээр -48 В хэмжих","Таслуур, PIU, сэнсний төлөвийг шалгах"],
+f:["Тэжээлийг сэргээх / таслуур эсвэл PIU солих","Сэнсний тавиурыг солих"],cl:"Засварын дараа автоматаар арилна."},
+{d:"Самбар байрандаа байхгүй / холбогдохгүй байна, эсвэл самбарын техник хангамжийн гэмтэл.",
+r:["Самбар сугалагдсан эсвэл бүрэн суугаагүй","Самбар гацсан эсвэл техникийн гэмтэлтэй","Самбарын төрөл тохиргоотой таарахгүй"],
+k:["Самбарын LED, логик ба физик самбарыг шалгах","Reset хийгдсэн эсэхийг шалгах"],
+f:["Самбарыг дахин суулгах","Cold reset хийх, гэмтэл үлдвэл солих","Логик самбарын тохиргоог засах"],cl:"Самбар хэвийн ажиллахад автоматаар арилна."},
+{d:"NMS (NCE/U2000) NE-тэй холбогдож чадахгүй — удирдлага байхгүй, траффик хэвийн байж болно.",
+r:["DCN/ECC зам тасарсан (OSC унасан, файбер тасарсан)","GNE эсвэл DCN router/switch-ийн асуудал","NE-ийн удирдлагын самбар (SCC) гэмтсэн эсвэл тэжээл тасарсан"],
+k:["GNE рүү ping хийж, ард нь буй бусад NE-г шалгах","Хөрш NE-үүдийн OSC/ECC алармыг шалгах","Станцын тэжээлийг шалгах"],
+f:["DCN/OSC холбоосыг сэргээх","Удирдлагын самбарыг reset хийх эсвэл солих","GNE-ийн IP чиглүүлэлтийг засах"],cl:"Холболт сэргэхэд автоматаар арилна; дараа нь алармыг дахин синхрончлох."},
+{d:"Оптик шугамын хамгаалалт шилжсэн — траффик үндсэн файбераас хамгаалалтын файбер руу шилжсэн.",
+r:["Үндсэн line файбер гэмтсэн эсвэл доройтсон","Гар/албадмал шилжүүлэлт"],k:["Хоёр замын OLP оролтын чадлыг шалгах","Шилжүүлэлтийн логийг шалгах"],
+f:["Үндсэн файберыг засах","Засварын дараа гар шилжүүлэлтийг цуцлах"],cl:"Траффик буцахад (revertive) эсвэл гараар буцаахад арилна; event-ийг acknowledge хийх шаардлагатай байж болно."},
+{d:"Микродолгионы фрейм алдагдсан — IF/модемын талд радио холбоос унасан.",
+r:["Цаг агаарын fading (бороо, ducting)","Антенн хазайсан (салхи)","ODU гэмтсэн эсвэл эсрэг талын TX mute болсон","Замд саад тотгор гарсан","Тохиргоо таарахгүй (давтамж, модуляц, суваг)"],
+k:["Хоёр талын RSL-ийг төлөвлөсөн утгатай харьцуулах","Эсрэг талын TX чадал, ODU алармыг шалгах","Тохиргоог шалгах: TX/RX давтамж, T/R зай, сувгийн өргөн, поляризаци","Цаг агаар болон RSL-ийн түүхийг шалгах"],
+f:["Антенн дахин тааруулах","ODU / IF кабель солих","Тохиргоог засах","Тархалтаас (fading) болсон бол дуусахыг хүлээх"],cl:"Холбоос фрейм олоход автоматаар арилна."},
+{d:"Микродолгионы алсын гэмтлийн заалт — эсрэг тал энэ талаас гэмтэлтэй дохио хүлээн авч байна.",
+r:["Эсрэг талд MW_LOF/BER байгаа","Энэ талын TX гэмтсэн эсвэл mute болсон"],k:["Эсрэг талын алармыг шалгах","Энэ талын TX чадлыг шалгах"],f:["Эсрэг талын хүлээн авах асуудлыг засах"],cl:AC},
+{d:"Радиогийн битийн алдаа хэт их / дохио доройтсон.",
+r:["Fading, саатал (interference)","RSL бага","XPIC/поляризацийн асуудал","ODU/IF гэмтэл"],
+k:["RSL болон MSE/SNR-ийг шалгах","Саатал хайх (эсрэг талын TX-г mute хийж RSL шалгах)","IF кабелийн коннекторыг шалгах"],
+f:["Антенн дахин тааруулах","Саатал байвал давтамж солих","Ус хамгаалалт/IF кабелийг засах"],cl:AC},
+{d:"Хүлээн авсан дохионы түвшин (RSL) босгоос доош.",
+r:["Fading, бороо","Антенн хазайсан","Эсрэг талын TX чадал бага","Долгион дамжуулагч эсвэл радом чийгтэй/гэмтсэн"],k:["RSL-ийг link budget-тэй харьцуулах","Эсрэг талын TSL-ийг шалгах"],
+f:["Дахин тааруулах, feeder засах","ATPC/TX чадлыг тохируулах"],cl:"RSL сэргэхэд автоматаар арилна."},
+{d:"Адаптив модуляц доод модуляц руу шилжсэн — багтаамж буурсан.",
+r:["Fading / бороо","Саатал","RSL бага"],k:["Одоогийн модуляц, RSL, MSE-ийн түүхийг шалгах"],
+f:["Ихэвчлэн тархалтын шалтгаантай — хянах; байнга бол дахин тааруулах эсвэл дахин төлөвлөх"],cl:"Модуляц лавлах түвшиндээ буцахад автоматаар арилна."},
+{d:"IDU ба ODU хоорондын IF кабель тасарсан/богино холбогдсон — ODU тэжээлгүй.",
+r:["Кабель гэмтсэн, коннекторт ус орсон","Коннектор сул","IF самбарын гэмтэл"],k:["IF кабелийг хэмжих, коннектор болон аянга хамгаалагчийг шалгах"],
+f:["IF кабелийг дахин угсрах эсвэл солих","IF самбарыг солих"],cl:AC},
+{d:"Link ID таарахгүй — хүлээн авсан link ID хүлээгдэж буйгаас ялгаатай (буруу эсрэг тал эсвэл саатал).",
+r:["Link ID-г өөрөөр тохируулсан","Өөр hop-ийн дохио хүлээн авч байна"],k:["Хоёр талын TX/хүлээгдэж буй link ID-г харьцуулах"],f:["Link ID эсвэл давтамжийг засах"],cl:AC},
+{d:"Радио 1+1 хамгаалалт шилжсэн — траффик нөөц суваг дээр явж байна.",
+r:["Үндсэн IF/ODU гэмтсэн","Үндсэн суваг дээр fading","Гар шилжүүлэлт"],k:["Үндсэн сувгийн алармыг шалгах"],f:["Үндсэн сувгийг засах; гар шилжүүлэлтийг цуцлах"],cl:"Траффик үндсэн суваг руу буцахад арилна."},
+{d:"Ethernet портын холбоос тасарсан (зэс эсвэл SFP).",
+r:["Кабель эсвэл SFP гэмтсэн","Эсрэг талын порт унасан","Хурд/duplex таарахгүй"],k:["Порт, SFP чадал, эсрэг талын төхөөрөмжийг шалгах"],
+f:["Кабель/SFP солих","Negotiation тохиргоог засах"],cl:AC},
+{d:"OTU/OA/OBA/OPA порт дээр оптик оролт байхгүй (ZXONE/ZXWM). Huawei R_LOS-той ижил утгатай.",
+r:["Файбер тасарсан, патч салсан","Upstream лазер унтарсан","Алдагдал өндөр, коннектор бохир"],
+k:["U31/ZENIC ONE дээр оролтын чадлыг шалгах","Upstream TX болон файберыг чадал хэмжигч/OTDR-ээр шалгах"],
+f:["Файбер засах, коннектор цэвэрлэх","Upstream дамжуулагчийг сэргээх"],cl:AC},
+{d:"Line талд OTU фрейм / мультифрейм алдагдсан.",
+r:["FEC эсвэл хурд таарахгүй","OSNR бага, BER өндөр","Долгион буруу холбогдсон"],k:["Хоёр талын FEC горимыг шалгах","Pre-FEC BER болон чадлыг шалгах"],
+f:["FEC/хурдыг ижил болгох","Чадал/OSNR-ийг засах"],cl:AC},
+{d:"Доош чиглэсэн AIS / буцах гэмтлийн заалт — замын өөр хэсэгт гарсан гэмтлийн үр дагавар аларм.",
+r:["Upstream-д LOS/LOF байгаа","Эсрэг тал гэмтэлтэй дохио хүлээн авч байна"],k:["Upstream/алсын үндсэн алармыг мөрдөж олох"],f:["Үндсэн алармыг засах"],cl:AC},
+{d:"FEC-ийн өмнөх BER босгоос давсан (BER_SD/FEC_EXC төрлийн) — нөөц багасаж байна.",
+r:["OSNR, чадал, дисперсийн асуудал","Коннектор бохир","Модуль хуучирсан"],k:["Pre-FEC BER-ийн чиг хандлага, зам дагуух чадлыг шалгах"],
+f:["Цэвэрлэх, gain/аттенюаци тохируулах","Модулийг солих"],cl:AC},
+{d:"Хүлээн авсан чадал тохируулсан босгоос өндөр эсвэл бага (IOP high/low).",
+r:["Span-ий алдагдал өөрчлөгдсөн","Upstream чадал өөрчлөгдсөн","Аттенюатор буруу"],k:["Босго болон суурь утгатай харьцуулах"],f:["Алдагдал эсвэл чадлыг засах"],cl:AC},
+{d:"Span дээр хяналтын суваг (OSC) хүлээн авахгүй байна.",
+r:["Line файбер тасарсан","OSC модулийн гэмтэл"],k:["OA/OBA дээр line LOS байгаа эсэхийг шалгах"],f:["Файбер эсвэл OSC модулийг засах"],cl:AC},
+{d:"Файбер нээлттэй үед хамгаалах зорилгоор чадлыг автоматаар бууруулсан / лазер унтарсан (APR/ALS).",
+r:["Эсрэг чиглэлд line LOS байгаа","Файбер тасарсан"],k:["Хоёр чиглэлийн line LOS-ийг шалгах"],f:["Файберыг засах; APR автоматаар сэргэнэ"],cl:"Line сэргэхэд автоматаар арилна."},
+{d:"Лазерын bias гүйдэл босгоос давсан — лазер хуучирсан, удахгүй гэмтэж болзошгүй.",
+r:["Лазер хуучирсан","Температур өндөр"],k:["Bias гүйдлийн чиг хандлага, температурыг шалгах"],f:["Модуль солихоор төлөвлөх"],cl:"Солисны дараа арилна."},
+{d:"Шугам эсвэл сувгийн хамгаалалт нөөц зам руу шилжсэн.",
+r:["Үндсэн файбер гэмтсэн эсвэл доройтсон","Гар шилжүүлэлт"],k:["OLP оролтын чадлыг шалгах"],f:["Үндсэн замыг засах, гар командыг цуцлах"],cl:"Буцаж шилжихэд эсвэл гараар буцаахад арилна."},
+{d:"Самбар байхгүй, NCP/удирдлагын самбартай холбогдохгүй эсвэл гэмтсэн.",
+r:["Самбар сугалагдсан/суугаагүй","Самбар гацсан, техникийн гэмтэл"],k:["LED, слотын тохиргоог шалгах"],f:["Дахин суулгах, reset хийх, солих"],cl:AC},
+{d:"U31/ZENIC ONE NE-тэй удирдлагын холболтоо алдсан.",
+r:["DCN/OSC/ECC тасарсан","GNE эсвэл router-ийн асуудал","NCP самбар гэмтсэн, тэжээл тасарсан"],k:["GNE рүү ping хийх, хөршүүдийн OSC-г шалгах"],f:["DCN замыг сэргээх, NCP-г reset хийх"],cl:"Автоматаар арилна; алармыг дахин синхрончлох."},
+{d:"ZXCTN дээр физик порт дохиогоо алдсан (GE/10GE/100GE оптик эсвэл цахилгаан).",
+r:["Файбер эсвэл кабелийн гэмтэл","SFP гэмтсэн эсвэл төрөл буруу (SM/MM, долгионы урт)","Эсрэг талын порт унтраалттай","Rx чадал мужаас гадуур"],
+k:["Портын Rx/Tx оптик чадлыг (DDM) шалгах","Эсрэг талын портын төлөв, тохиргоог шалгах","Аттенюатортой loop тест хийх"],
+f:["Файбер/SFP солих","Эсрэг талын портыг асаах","SFP-ийн төрлийг зөв болгох"],cl:AC},
+{d:"Тасралтгүй байдал алдагдсан (LOC) — LSP туннель эсвэл PW дээр эсрэг MEP-ээс MPLS-TP OAM CCM пакет ирэхгүй байна.",
+r:["Зам дагуу физик холбоос унасан","Туннель эсвэл PW устгагдсан/буруу тохируулсан","MEP ID / MEG ID / CCM интервал таарахгүй","Ачаалал ихэссэнээс OAM пакет хаягдаж байна"],
+k:["Туннелийн зам дагуух физик алармыг шалгах","Хоёр талын MEG ID, MEP ID, CCM үеийг харьцуулах","Туннель/PW label-ийн тохиргоог шалгах"],
+f:["Физик холбоосыг засах","OAM параметрийг засах","Үйлчилгээний тохиргоог дахин үүсгэх"],cl:"CCM дахин хүлээн авахад автоматаар арилна."},
+{d:"Алсын гэмтэл (RDI) — эсрэг MEP манай CCM-ийг хүлээн авахгүй байгаагаа мэдээлж байна.",
+r:["Энэ талаас урагш чиглэлд гэмтэл байна"],k:["Эсрэг MEP-ийн алармыг (LOC) шалгах"],f:["Урагш чиглэлийн гэмтлийг засах"],cl:AC},
+{d:"OAM тохиргоо таарахгүй — CCM буруу MEP ID, MEG ID эсвэл level-тэй ирсэн.",
+r:["OAM тохиргоо буруу","Үйлчилгээ хооронд label солигдсон"],k:["Хоёр талын OAM тохиргоог харьцуулах"],f:["OAM тохиргоог засах"],cl:AC},
+{d:"1:1 шугаман хамгаалалт үндсэн туннелиэс хамгаалалтын туннель рүү шилжсэн.",
+r:["Үндсэн туннельд LOC/SD","Гар/албадмал шилжүүлэлт"],k:["Үндсэн туннелийн зам дээрх алармыг шалгах"],f:["Үндсэн замыг засах; гар командыг цуцлах"],cl:"Буцаж шилжсэний дараа арилна."},
+{d:"Порт босгоос давсан тооны алдаатай фрейм хүлээн авч байна.",
+r:["Коннектор бохир, Rx чадал бага","Кабель муу","Duplex таарахгүй (цахилгаан)"],k:["Rx чадал болон алдааны тоолуурыг шалгах"],f:["Файбер эсвэл SFP цэвэрлэх/солих","Duplex-ийг засах"],cl:"Босгоос доош буухад автоматаар арилна."},
+{d:"CES үйлчилгээний E1 трибутар дээр дохио алга эсвэл AIS ирж байна.",
+r:["DDF дээрх кабелийн гэмтэл","Хэрэглэгч/BTS-ийн төхөөрөмж унтарсан","Эсэргүүцэл (75/120 Ω) таарахгүй"],k:["DDF дээр loop хийж хоёр чиглэлийг тестлэх"],
+f:["Кабелийг засах, эсэргүүцлийг тааруулах"],cl:AC},
+{d:"Давтамжийн (SyncE) эсвэл цагийн (1588v2 PTP) синхрон алдагдсан; NE holdover/free-run горимд байна.",
+r:["Лавлах порт унасан","SSM чанар өөрчлөгдсөн","PTP master хүрэхгүй, асимметр"],
+k:["Цагийн эх үүсвэрийн эрэмбийн жагсаалт, SSM-ийг шалгах","PTP төлөв, offset-ийг шалгах"],f:["Лавлах холбоосыг сэргээх","Цагийн тохиргоо/эрэмбийг засах"],cl:"Синхрончлогдоход автоматаар арилна."},
+{d:"ZXCTN-ийн төхөөрөмжийн аларм — самбар байхгүй/гэмтсэн, температур өндөр, сэнсний гэмтэл.",
+r:["Техникийн гэмтэл, хөргөлт муу"],k:["Самбарын LED, сэнсний төлөв, станцын температурыг шалгах"],f:["Дахин суулгах/солих, шүүлтүүр цэвэрлэх"],cl:AC},
+{d:"ZXMW NR цувралын микродолгионы холбоос унасан — модем хүлээн авсан фреймд түгжигдэж чадахгүй байна.",
+r:["Fading, антенн хазайсан, саад тотгор","ODU гэмтсэн эсвэл эсрэг талын TX mute","Давтамж/модуляц таарахгүй"],
+k:["Хоёр талын RSL-ийг төлөвлөгөөтэй харьцуулах","ODU болон IF алармыг шалгах","Радиогийн тохиргоог харьцуулах"],f:["Дахин тааруулах, ODU/IF кабель солих, тохиргоо засах"],cl:AC},
+{d:"Хүлээн авсан дохионы түвшин тохируулсан босгоос доош.",
+r:["Fading, антенн хазайсан","Feeder-ийн гэмтэл","Эсрэг талын TX чадал бага"],k:["RSL-ийг link budget-тэй харьцуулах; түүхийг шалгах"],f:["Дахин тааруулах, feeder засах, ATPC тохируулах"],cl:AC},
+{d:"IDU нь ODU-тэй холбогдож чадахгүй байна.",
+r:["IF кабелийн гэмтэл","ODU-ийн тэжээлийн гэмтэл","ODU-ийн техникийн гэмтэл"],k:["IF кабель, ODU-ийн хүчдэлийг шалгах"],f:["Кабелийг засах, ODU солих"],cl:AC},
+{d:"Адаптив кодчилол ба модуляц (ACM) модуляцийн түвшинг бууруулсан.",
+r:["Fading, саатал"],k:["Модуляц, MSE, RSL-ийн чиг хандлагыг шалгах"],f:["Хянах; байнга бол дахин тааруулах эсвэл дахин төлөвлөх"],cl:AC},
+{d:"Радио холбоосын алдаа өндөр, эсвэл эсрэг тал хүлээн авах гэмтэл мэдээлж байна.",
+r:["RSL бага, саатал","Эсрэг талын гэмтэл"],k:["RSL/MSE, эсрэг талын алармыг шалгах","Саатал хайх"],f:["Дахин тааруулах, давтамж солих, эсрэг талыг засах"],cl:AC},
+{d:"Хөндлөн поляризацийн саатал арилгагч (XPIC) алдагдсан — XPIC тохиргоонд H ба V хоёр сувагт нөлөөлнө.",
+r:["XPIC кабелийн гэмтэл","Поляризаци хазайсан","Нэг суваг унасан"],k:["XPIC кабель болон XPD утгыг шалгах"],f:["Кабелийг засах, поляризацийг дахин тааруулах"],cl:AC}
+];
+
+const FAULT={en:["Optical signal loss","Frame loss","Downstream maintenance","Remote/backward defect","Bit errors","Power out of range","Supervisory/OAM loss","Protection switched","Capacity reduced","Equipment","Management lost"],
+mn:["Оптик дохио алдагдал","Фрейм алдагдал","Доош чиглэсэн засварын дохио","Алсын/буцах гэмтэл","Битийн алдаа","Чадал мужаас гарсан","Хяналтын суваг/OAM алдагдал","Хамгаалалт шилжсэн","Багтаамж буурсан","Төхөөрөмж","Удирдлага тасарсан"]};
+const MAP=[
+["R_LOS, MUT_LOS","—","LOS","Port LOS","—"],
+["R_LOF, OTU_LOF","MW_LOF","OTUk_LOF","—","Radio LOF"],
+["OTU_AIS, ODUk_PM_AIS","—","ODUk_AIS","—","—"],
+["OTU_BDI, ODUk_PM_BDI","MW_RDI","ODUk_BDI","MEP RDI","Remote defect"],
+["BEFFEC_EXC, ODUk_PM_DEG","MW_BER_EXC / SD","Pre-FEC BER over threshold","CRC errors","Radio BER high"],
+["IN_PWR_LOW/HIGH","RADIO_RSL_LOW","Input power over/under threshold","Rx power abnormal","RSL below threshold"],
+["OSC_LOS","—","OSC LOS","CCM LOC","—"],
+["OLP_PS","RPS_INDI","OLP switch","Tunnel APS switch","1+1 switch"],
+["—","AM_DOWNSHIFT","—","—","ACM downshift"],
+["BD_STATUS, HARD_BAD, TEMP_OVER","HARD_BAD","Board offline","Board offline","ODU comm failure"],
+["NE_COMMU_BREAK","NE_COMMU_BREAK","NE disconnected","NE disconnected","NE disconnected"]
+];
+MAP.forEach((r,i)=>r.splice(2,0,["ETH_LOS", "—", "—", "MPLS_TUNNEL_BDI", "MPLS_TUNNEL_SD, CES_LOSPKT_EXC", "IN_PWR_ABN", "MPLS_TUNNEL_LOCV, MPLS_PW_LOCV", "APS switch", "LAG_MEMBER_DOWN", "BD_STATUS, HARD_BAD", "NE_COMMU_BREAK"][i]));
+
+const T={
+en:{h1:"Transmission alarm handbook",lead:"Huawei WDM/OTN, microwave and PTN, ZTE WDM, PTN and microwave — common alarm names, what usually causes them, how to check, fix and clear them.",
+sC:"Critical",sM:"Major",sm:"Minor",sW:"Warning",q:"Search alarm name, cause or keyword — e.g. R_LOS, BDI, RSL, CCM",
+vendor:"Vendor",tech:"Tech",sev:"Severity",all:"All",mw:"Microwave",of:"of",alarms:"alarms",
+hc:"Likely causes",hk:"How to check",hf:"How to resolve",hcl:"Clearing:",empty:"No alarms match. Try a shorter keyword or set filters to All.",
+mapH:"Same fault, different names",mapP:"The same physical problem raises differently-named alarms on each platform. Use this to translate between vendors and to find the root alarm in a correlated burst.",mc0:"Fault class",
+wfH:"General workflow",
+wf1:"<h3>Find the root alarm</h3><ol><li>Sort current alarms by time; the earliest on the most upstream NE is usually the root.</li><li>Signal-loss alarms (LOS, MUT_LOS, MW_LOF) generate downstream AIS/BDI/RDI — fix the LOS, the rest clear.</li><li>Check if a whole site is affected (power, DCN) before chasing single ports.</li><li>Look at performance history (15-min/24-h) to see when power or BER started drifting.</li></ol>",
+wf2:"<h3>Safe handling</h3><ul><li>Never look into a fiber or connector; check that ALS/APR is enabled before working on amplifier spans.</li><li>Use an attenuator on short loopbacks — high power can damage receivers.</li><li>Remove any test loopbacks, laser shutdowns or forced switches when finished.</li><li>Coordinate service-affecting work with the NOC and follow the change window.</li></ul>",
+wf3:"<h3>Clearing alarms</h3><ul><li>Most alarms are <b>auto-clearing</b>: they clear once the condition is gone.</li><li>If an alarm stays after the fix: refresh/synchronize current alarms of the NE on NCE or U31/ZENIC ONE.</li><li>Event-type alarms (switches, threshold crossings) may need manual <b>Acknowledge + Clear</b> on the NMS.</li><li>Write the root cause and action into the trouble ticket before closing.</li></ul>",
+note:"Alarm names are the commonly seen ones on Huawei OSN 1800/6800/8800/9800, RTN 900/300, OptiX PTN 900/3900/7900 and ZTE ZXONE/ZXWM, ZXCTN and ZXMW NR series. Exact names, severities and thresholds vary by board and software release — confirm against the vendor's Alarm and Performance Event Reference for your version."},
+mn:{h1:"Дамжуулах сүлжээний аларм гарын авлага",lead:"Huawei WDM/OTN, микродолгион, PTN болон ZTE WDM, PTN, микродолгион — түгээмэл алармын нэр, гол шалтгаан, шалгах, засах, арилгах арга.",
+sC:"Ноцтой",sM:"Их",sm:"Бага",sW:"Анхааруулга",q:"Алармын нэр, шалтгаан, түлхүүр үгээр хайх — ж.нь R_LOS, BDI, RSL, CCM",
+vendor:"Үйлдвэрлэгч",tech:"Технологи",sev:"Зэрэглэл",all:"Бүгд",mw:"Микродолгион",of:"/",alarms:"аларм",
+hc:"Гол шалтгаан",hk:"Хэрхэн шалгах",hf:"Хэрхэн засах",hcl:"Арилах нь:",empty:"Тохирох аларм олдсонгүй. Богино түлхүүр үг оруулах эсвэл шүүлтүүрийг «Бүгд» болгоно уу.",
+mapH:"Нэг гэмтэл — өөр өөр нэр",mapP:"Нэг физик гэмтэл платформ бүр дээр өөр нэртэй аларм үүсгэдэг. Үйлдвэрлэгч хооронд харьцуулах, олон аларм зэрэг гарсан үед үндсэн (root) алармыг олоход ашиглана.",mc0:"Гэмтлийн төрөл",
+wfH:"Ерөнхий ажлын дараалал",
+wf1:"<h3>Үндсэн алармыг олох</h3><ol><li>Одоогийн алармыг цагаар эрэмбэлэх; хамгийн upstream NE дээрх хамгийн эхний аларм ихэвчлэн үндсэн шалтгаан байдаг.</li><li>Дохио алдагдлын аларм (LOS, MUT_LOS, MW_LOF) доош чиглэлд AIS/BDI/RDI үүсгэдэг — LOS-ийг засахад бусад нь арилна.</li><li>Ганц порт хөөхөөсөө өмнө станц бүхэлдээ нөлөөлөлд орсон эсэхийг (тэжээл, DCN) шалгах.</li><li>Чадал эсвэл BER хэзээнээс өөрчлөгдсөнийг гүйцэтгэлийн түүхээс (15 мин/24 цаг) харах.</li></ol>",
+wf2:"<h3>Аюулгүй ажиллагаа</h3><ul><li>Файбер, коннектор руу хэзээ ч шууд харж болохгүй; өсгөгчтэй span дээр ажиллахаас өмнө ALS/APR идэвхтэй эсэхийг шалгах.</li><li>Богино loopback-д аттенюатор ашиглах — өндөр чадал хүлээн авагчийг гэмтээж болно.</li><li>Ажил дууссаны дараа тестийн loopback, лазер унтраалт, албадмал шилжүүлэлтийг цуцлах.</li><li>Үйлчилгээнд нөлөөлөх ажлыг NOC-той зохицуулж, өөрчлөлтийн цонхыг баримтлах.</li></ul>",
+wf3:"<h3>Алармыг арилгах</h3><ul><li>Ихэнх аларм <b>автоматаар арилдаг</b>: нөхцөл арилмагц арилна.</li><li>Засварын дараа аларм үлдвэл: NCE эсвэл U31/ZENIC ONE дээр NE-ийн одоогийн алармыг refresh/синхрончлох.</li><li>Event төрлийн аларм (шилжүүлэлт, босго давалт) NMS дээр гараар <b>Acknowledge + Clear</b> хийх шаардлагатай байж болно.</li><li>Тикетийг хаахаас өмнө үндсэн шалтгаан, авсан арга хэмжээг бичих.</li></ul>",
+note:"Алармын нэрс нь Huawei OSN 1800/6800/8800/9800, RTN 900/300, OptiX PTN 900/3900/7900 болон ZTE ZXONE/ZXWM, ZXCTN, ZXMW NR цуврал дээр түгээмэл гардаг нэрс юм. Яг нэр, зэрэглэл, босго нь самбар болон програм хангамжийн хувилбараас хамаарч өөр байж болно — өөрийн хувилбарын үйлдвэрлэгчийн Alarm and Performance Event Reference-ээс баталгаажуулна уу."}
+};
+
+const CAT="sig sig sig maint maint ber cfg cfg ber pwr pwr sig dcn pwr eqp eqp eqp eqp dcn prot sig maint ber pwr ber eqp cfg prot sig sig sig maint ber pwr dcn pwr eqp prot eqp dcn sig sig maint cfg prot ber sig clk eqp sig pwr eqp ber ber ber".split(" ");
+EN.forEach((a,i)=>a.c=CAT[i]);
+
+/* ---------- extra alarms (EN + MN together) ---------- */
+const ACE="Auto-clears.";
+const X=[];
+const E=(n,v,t,s,c,chk,en,mn)=>X.push({n,v,t,s,c,chk,en,mn});
+// Huawei WDM / OTN
+E("B1_EXC / B1_SD","Huawei","WDM","M","ber",0,
+["SDH client regenerator-section B1 errors over the excessive / degraded threshold.",["Errored signal from client equipment","Dirty connector or low Rx power on client port","Client SFP fault"],["Check client Rx power","Check alarms on upstream SDH/router equipment","Loopback test with attenuator"],["Clean or replace patch cord and SFP","Fix the client equipment"],"Auto-clears when errors drop below threshold."],
+["SDH client-ийн regenerator section B1 алдаа хэт их / доройтлын босгоос давсан.",["Client төхөөрөмжөөс алдаатай дохио ирж байна","Client порт дээр коннектор бохир эсвэл Rx чадал бага","Client SFP гэмтэл"],["Client Rx чадлыг шалгах","Upstream SDH/router төхөөрөмжийн алармыг шалгах","Аттенюатортой loopback тест"],["Патч корд, SFP цэвэрлэх эсвэл солих","Client төхөөрөмжийг засах"],"Алдаа босгоос доош буухад автоматаар арилна."]);
+E("J0_MM","Huawei","WDM","m","cfg",0,
+["J0 trace identifier mismatch on an SDH client.",["Wrong client fiber connected","J0 configured differently"],["Compare sent/expected J0 at both ends"],["Correct the connection or J0 setting","Disable J0 check if not used"],"Auto-clears when J0 matches."],
+["SDH client дээр J0 мөрийн танигч таарахгүй.",["Буруу client файбер холбогдсон","J0-г өөрөөр тохируулсан"],["Хоёр талын илгээсэн/хүлээгдэж буй J0-г харьцуулах"],["Холболт эсвэл J0 тохиргоог засах","Ашигладаггүй бол J0 шалгалтыг унтраах"],"J0 таарахад автоматаар арилна."]);
+E("ETH_LOS / LINK_ERR (client)","Huawei","WDM","C","sig",0,
+["Client GE/10GE/100GE port lost link, or the link is unstable.",["Client router/switch port down","Client fiber or SFP fault","Auto-negotiation or speed mismatch"],["Check client Rx/Tx power","Check the router port status with the IP team","Check port speed and negotiation settings"],["Replace fiber/SFP","Fix port settings on both sides"],ACE],
+["Client GE/10GE/100GE порт холбоосоо алдсан эсвэл тогтворгүй.",["Client router/switch порт унасан","Client файбер эсвэл SFP гэмтэл","Auto-negotiation эсвэл хурд таарахгүй"],["Client Rx/Tx чадлыг шалгах","IP багтай хамт router портын төлөвийг шалгах","Портын хурд, negotiation тохиргоог шалгах"],["Файбер/SFP солих","Хоёр талын портын тохиргоог засах"],AC]);
+E("OTU_DEG / OTU_EXC","Huawei","WDM","m","ber",1,
+["OTUk section monitoring: signal degraded / excessive errors after FEC.",["Low OSNR or wrong power","Dirty connectors","Module aging"],["Check BEFFEC and power along the span"],["Clean, adjust power","Replace module"],"Auto-clears below threshold."],
+["OTUk section хяналт: FEC-ийн дараа дохио доройтсон / алдаа хэт их.",["OSNR бага эсвэл чадал буруу","Коннектор бохир","Модуль хуучирсан"],["Span дагуух BEFFEC болон чадлыг шалгах"],["Цэвэрлэх, чадал тохируулах","Модуль солих"],"Босгоос доош буухад автоматаар арилна."]);
+E("ODUk_TCMn_AIS / BDI / LTC","Huawei","WDM","m","maint",0,
+["Tandem connection monitoring alarms on a TCM segment, often used at operator borders (for example cross-border interconnection).",["Fault inside the TCM segment","TCM enabled on one side only or mode mismatch","Loss of tandem connection (LTC)"],["Compare TCM level and mode at both ends","Check alarms inside the monitored segment"],["Fix the fault inside the segment","Align TCM configuration with the other operator"],ACE],
+["TCM сегмент дээрх tandem connection хяналтын аларм; ихэвчлэн операторуудын хил дээр (жишээ нь улс хоорондын холболт) хэрэглэнэ.",["TCM сегмент дотор гэмтэл","TCM зөвхөн нэг талд идэвхтэй эсвэл горим таарахгүй","Tandem холболт алдагдсан (LTC)"],["Хоёр талын TCM түвшин, горимыг харьцуулах","Хянагдаж буй сегмент доторх алармыг шалгах"],["Сегмент доторх гэмтлийг засах","TCM тохиргоог нөгөө оператортой тохируулах"],AC]);
+E("ODUk_SNCP_PS","Huawei","WDM","M","prot",1,
+["ODUk SNCP switched traffic from the working to the protection path.",["Working path LOS/AIS/SD","Manual or forced switch"],["Check alarms on the working path","Check the switch log and commands"],["Repair working path","Clear manual commands after maintenance"],"Clears when traffic reverts or is switched back."],
+["ODUk SNCP траффикийг үндсэн замаас хамгаалалтын зам руу шилжүүлсэн.",["Үндсэн замд LOS/AIS/SD","Гар эсвэл албадмал шилжүүлэлт"],["Үндсэн зам дээрх алармыг шалгах","Шилжүүлэлтийн лог, командыг шалгах"],["Үндсэн замыг засах","Засварын дараа гар командыг цуцлах"],"Траффик буцахад эсвэл гараар буцаахад арилна."]);
+E("LOOP_ALM","Huawei","WDM","m","cfg",0,
+["A loopback is set on a port or channel.",["Loopback left after testing"],["Query loopback status on the board"],["Release the loopback"],"Clears when the loopback is released."],
+["Порт эсвэл суваг дээр loopback тохируулсан байна.",["Тестийн дараа loopback үлдсэн"],["Самбар дээрх loopback төлөвийг шалгах"],["Loopback-ийг цуцлах"],"Loopback цуцлагдахад арилна."]);
+E("ALS active / LASER_SHUT","Huawei","WDM","M","pwr",1,
+["Laser shut down by ALS (automatic laser shutdown) or by a manual command.",["Input LOS triggered ALS","Manual laser shutdown left after work"],["Check laser status and ALS settings","Check input LOS on the same board"],["Restore the input signal","Turn the laser on if it was shut manually"],"Clears when the laser is on."],
+["Лазер ALS (автомат лазер унтраалт) эсвэл гар командаар унтарсан.",["Оролтын LOS ALS-ийг идэвхжүүлсэн","Ажлын дараа гараар унтраасан лазер үлдсэн"],["Лазерын төлөв, ALS тохиргоог шалгах","Тухайн самбарын оролтын LOS-ийг шалгах"],["Оролтын дохиог сэргээх","Гараар унтраасан бол лазерыг асаах"],"Лазер асахад арилна."]);
+E("COMMUN_FAIL","Huawei","WDM","M","eqp",0,
+["Communication between a board and the control board failed.",["Board fault or crash","Backplane or slot problem","Control board problem"],["Check board LEDs and other boards in the subrack"],["Reset the board","Re-seat or replace the board"],ACE],
+["Самбар ба удирдлагын самбар хоорондын холболт тасарсан.",["Самбар гэмтсэн эсвэл гацсан","Backplane эсвэл слотын асуудал","Удирдлагын самбарын асуудал"],["Самбарын LED, subrack дахь бусад самбарыг шалгах"],["Самбарыг reset хийх","Дахин суулгах эсвэл солих"],AC]);
+E("LSR_COOL_ALM","Huawei","WDM","M","eqp",1,
+["Laser cooling (TEC) current over threshold. The laser struggles to keep its temperature and wavelength.",["High board or room temperature","Laser module aging"],["Check board temperature, fans and room cooling"],["Fix cooling","Replace the module if it continues"],"Auto-clears when cooling is normal."],
+["Лазерын хөргөлтийн (TEC) гүйдэл босгоос давсан — лазер температур, долгионоо барихад хүндрэлтэй байна.",["Самбар эсвэл өрөөний температур өндөр","Лазер модуль хуучирсан"],["Самбарын температур, сэнс, өрөөний хөргөлтийг шалгах"],["Хөргөлтийг засах","Үргэлжилбэл модулийг солих"],"Хөргөлт хэвийн болоход автоматаар арилна."]);
+// Huawei microwave
+E("MW_FEC_UNCOR","Huawei","MW","M","ber",0,
+["Uncorrectable FEC blocks on the radio link; traffic errors are happening.",["Fading or interference","Low RSL"],["Check RSL, MSE and the error history"],["Realign the antenna","Change frequency if there is interference"],ACE],
+["Радио холбоос дээр FEC засаж чадаагүй блок гарч байна — траффикт алдаа орж байна.",["Fading эсвэл саатал","RSL бага"],["RSL, MSE, алдааны түүхийг шалгах"],["Антенн дахин тааруулах","Саатал байвал давтамж солих"],AC]);
+E("RADIO_TSL_HIGH / RADIO_TSL_LOW","Huawei","MW","M","pwr",0,
+["Transmit signal level higher or lower than configured.",["ODU power amplifier fault","ATPC settings","ODU temperature"],["Compare TSL with configured TX power","Check ODU alarms"],["Correct ATPC/TX power","Replace the ODU"],ACE],
+["Дамжуулах дохионы түвшин тохируулснаас өндөр эсвэл бага.",["ODU-ийн чадлын өсгөгч гэмтсэн","ATPC тохиргоо","ODU-ийн температур"],["TSL-ийг тохируулсан TX чадалтай харьцуулах","ODU-ийн алармыг шалгах"],["ATPC/TX чадлыг засах","ODU солих"],AC]);
+E("XPIC_LOS","Huawei","MW","M","ber",1,
+["XPIC reference signal lost. Both polarizations are affected.",["XPIC cable fault","One polarization channel down","Poor cross-polar discrimination (XPD)"],["Check the XPIC cable and the XPD value","Check the alarms on both IF boards"],["Replace the XPIC cable","Re-align antenna polarization"],ACE],
+["XPIC лавлах дохио алдагдсан — хоёр поляризацид нөлөөлнө.",["XPIC кабелийн гэмтэл","Нэг поляризацийн суваг унасан","Хөндлөн поляризацийн ялгарал (XPD) муу"],["XPIC кабель, XPD утгыг шалгах","Хоёр IF самбарын алармыг шалгах"],["XPIC кабель солих","Антенны поляризацийг дахин тааруулах"],AC]);
+E("MW_CFG_MISMATCH","Huawei","MW","M","cfg",1,
+["Radio configuration differs between the two ends.",["Different modulation, channel spacing, AM mode or link ID"],["Compare radio settings at both ends"],["Make both ends identical"],"Auto-clears when the settings match."],
+["Хоёр талын радио тохиргоо зөрүүтэй.",["Модуляц, сувгийн өргөн, AM горим эсвэл link ID өөр"],["Хоёр талын радио тохиргоог харьцуулах"],["Хоёр талыг ижил болгох"],"Тохиргоо таарахад автоматаар арилна."]);
+E("T_ALOS / E1_AIS","Huawei","MW","M","sig",0,
+["E1 tributary has no input signal (analog LOS) or receives AIS.",["Cable fault at the DDF","BTS or customer equipment off","75/120 Ω impedance mismatch"],["Loop at the DDF to test both directions","Check the far-end equipment"],["Repair the cable, match impedance"],ACE],
+["E1 трибутар дээр оролтын дохио алга (analog LOS) эсвэл AIS ирж байна.",["DDF дээрх кабелийн гэмтэл","BTS эсвэл хэрэглэгчийн төхөөрөмж унтарсан","75/120 Ω эсэргүүцэл таарахгүй"],["DDF дээр loop хийж хоёр чиглэлийг тестлэх","Эсрэг талын төхөөрөмжийг шалгах"],["Кабелийг засах, эсэргүүцлийг тааруулах"],AC]);
+E("LAG_MEMBER_DOWN","Huawei","MW","m","prot",1,
+["One member port of a link aggregation group is down; capacity reduced.",["Member port LOS","Radio link down in an L2 LAG","LACP mismatch"],["Check member port status and LACP state"],["Fix the member port or link","Correct the LACP settings"],ACE],
+["Link aggregation группын нэг гишүүн порт унасан — багтаамж буурсан.",["Гишүүн портын LOS","L2 LAG доторх радио холбоос унасан","LACP таарахгүй"],["Гишүүн портын төлөв, LACP-ийн төлөвийг шалгах"],["Гишүүн порт эсвэл холбоосыг засах","LACP тохиргоог засах"],AC]);
+E("IF_INPWR_ABN","Huawei","MW","M","pwr",1,
+["IF input power at the IDU or ODU abnormal.",["IF cable too long or damaged","Water in the connector","IF board or ODU fault"],["Check the IF cable and connectors","Measure the cable"],["Re-terminate or replace the cable","Replace the IF board or ODU"],ACE],
+["IDU эсвэл ODU дээрх IF оролтын чадал хэвийн бус.",["IF кабель хэт урт эсвэл гэмтсэн","Коннекторт ус орсон","IF самбар эсвэл ODU гэмтэл"],["IF кабель, коннекторыг шалгах","Кабелийг хэмжих"],["Кабелийг дахин угсрах эсвэл солих","IF самбар эсвэл ODU солих"],AC]);
+E("SYNC_C_LOS","Huawei","MW","M","clk",0,
+["The current synchronization clock source is lost; the NE switches to another source or holdover.",["Reference link down","SSM quality changed","Clock priority configured wrongly"],["Check the clock source list, priorities and SSM"],["Restore the reference link","Correct the clock configuration"],"Auto-clears when the source returns."],
+["Одоогийн цагийн синхрон эх үүсвэр алдагдсан — NE өөр эх үүсвэр эсвэл holdover руу шилжинэ.",["Лавлах холбоос унасан","SSM чанар өөрчлөгдсөн","Цагийн эрэмбэ буруу тохируулсан"],["Цагийн эх үүсвэрийн жагсаалт, эрэмбэ, SSM-ийг шалгах"],["Лавлах холбоосыг сэргээх","Цагийн тохиргоог засах"],"Эх үүсвэр сэргэхэд автоматаар арилна."]);
+E("RADIO_MUTE","Huawei","MW","W","cfg",1,
+["The radio transmitter is muted.",["Mute left after maintenance or an interference test","Auto-mute after an ODU fault"],["Check the TX mute status"],["Unmute after the work is done"],"Clears when unmuted."],
+["Радио дамжуулагч mute болсон байна.",["Засвар эсвэл саатлын тестийн дараа mute үлдсэн","ODU гэмтлийн дараа автоматаар mute болсон"],["TX mute төлөвийг шалгах"],["Ажил дууссаны дараа mute-ийг цуцлах"],"Mute цуцлагдахад арилна."]);
+E("TEMP_ALARM (IDU/ODU)","Huawei","MW","M","eqp",1,
+["IDU or ODU temperature is over the threshold.",["Fan fault, blocked airflow","Hot shelter, air conditioning fault"],["Check fans and the site temperature"],["Fix cooling, clean filters"],"Auto-clears when temperature drops."],
+["IDU эсвэл ODU-ийн температур босгоос давсан.",["Сэнс гэмтсэн, агаарын урсгал хаагдсан","Байр халуун, агааржуулагч гэмтсэн"],["Сэнс, станцын температурыг шалгах"],["Хөргөлтийг засах, шүүлтүүр цэвэрлэх"],"Температур буурахад автоматаар арилна."]);
+// Huawei PTN
+E("ETH_LOS (PTN)","Huawei","PTN","C","sig",0,
+["Ethernet port on an OptiX PTN lost link.",["Fiber or SFP fault","Far-end port down","Rx power out of range"],["Check the port Rx/Tx power","Check the far-end port"],["Replace fiber/SFP","Enable the far-end port"],ACE],
+["OptiX PTN дээрх Ethernet порт холбоосоо алдсан.",["Файбер эсвэл SFP гэмтэл","Эсрэг талын порт унасан","Rx чадал мужаас гадуур"],["Портын Rx/Tx чадлыг шалгах","Эсрэг талын портыг шалгах"],["Файбер/SFP солих","Эсрэг талын портыг асаах"],AC]);
+E("MPLS_TUNNEL_LOCV","Huawei","PTN","C","sig",0,
+["MPLS tunnel loss of connectivity verification: CV/FFD or CCM packets not received from the source.",["Physical link down on the tunnel path","Tunnel configuration error","OAM parameter mismatch"],["Check physical alarms along the tunnel path","Compare the tunnel OAM settings at both ends"],["Fix the physical link","Correct the OAM or tunnel config"],ACE],
+["MPLS туннелийн холболт баталгаажуулалт алдагдсан — эх үүсвэрээс CV/FFD эсвэл CCM пакет ирэхгүй.",["Туннелийн зам дээр физик холбоос унасан","Туннелийн тохиргооны алдаа","OAM параметр таарахгүй"],["Туннелийн зам дагуух физик алармыг шалгах","Хоёр талын туннелийн OAM тохиргоог харьцуулах"],["Физик холбоосыг засах","OAM эсвэл туннелийн тохиргоог засах"],AC]);
+E("MPLS_PW_LOCV","Huawei","PTN","C","sig",0,
+["PW loss of connectivity verification on a pseudowire.",["Underlying tunnel down","PW label mismatch","OAM mismatch"],["Check the carrying tunnel first","Compare PW labels and OAM settings"],["Fix the tunnel","Correct the PW configuration"],ACE],
+["Pseudowire дээр PW холболт баталгаажуулалт алдагдсан.",["Доорх туннель унасан","PW label таарахгүй","OAM таарахгүй"],["Эхлээд дамжуулж буй туннелийг шалгах","PW label, OAM тохиргоог харьцуулах"],["Туннелийг засах","PW тохиргоог засах"],AC]);
+E("ETH_CFM_LOC","Huawei","PTN","C","sig",0,
+["Ethernet CFM (802.1ag/Y.1731) CCM loss of continuity from the remote MEP.",["Service path broken","MD/MA/MEP configuration mismatch","VLAN mismatch"],["Check the service path and VLANs","Compare MD level, MA and MEP IDs"],["Fix the path","Correct the CFM configuration"],ACE],
+["Алсын MEP-ээс Ethernet CFM (802.1ag/Y.1731) CCM-ийн тасралтгүй байдал алдагдсан.",["Үйлчилгээний зам тасарсан","MD/MA/MEP тохиргоо таарахгүй","VLAN таарахгүй"],["Үйлчилгээний зам, VLAN-ыг шалгах","MD level, MA, MEP ID-г харьцуулах"],["Замыг засах","CFM тохиргоог засах"],AC]);
+E("MPLS_TUNNEL_BDI","Huawei","PTN","m","maint",1,
+["Backward defect on an MPLS tunnel: the sink end reports it lost connectivity.",["Fault in the forward direction"],["Check LOCV at the sink end"],["Fix the forward-direction fault"],ACE],
+["MPLS туннелийн буцах гэмтэл — хүлээн авах тал холболт алдсанаа мэдээлж байна.",["Урагш чиглэлд гэмтэл"],["Хүлээн авах тал дээрх LOCV-г шалгах"],["Урагш чиглэлийн гэмтлийг засах"],AC]);
+E("MPLS_TUNNEL_SD / SF","Huawei","PTN","M","ber",1,
+["Tunnel signal degraded or failed: packet loss over the threshold, measured by OAM.",["Errors on a link along the path","Congestion","Rx power low"],["Check CRC/errors on every port in the path","Check QoS and congestion"],["Clean or replace the bad link","Fix QoS or the capacity problem"],"Auto-clears below threshold."],
+["Туннелийн дохио доройтсон/тасарсан — OAM-аар хэмжсэн пакет алдагдал босгоос давсан.",["Зам дагуух холбоос дээр алдаа","Ачаалал ихэссэн","Rx чадал бага"],["Зам дагуух порт бүрийн CRC/алдааг шалгах","QoS болон ачааллыг шалгах"],["Муу холбоосыг цэвэрлэх эсвэл солих","QoS эсвэл багтаамжийн асуудлыг засах"],"Босгоос доош буухад автоматаар арилна."]);
+E("LAG_MEMBER_DOWN (PTN)","Huawei","PTN","m","prot",1,
+["One member port of a LAG is down; traffic runs on the remaining members.",["Member port LOS","LACP negotiation failure"],["Check member ports and LACP"],["Fix the member port","Correct the LACP settings"],ACE],
+["LAG-ийн нэг гишүүн порт унасан — траффик үлдсэн гишүүдээр явж байна.",["Гишүүн портын LOS","LACP тохиролцоо амжилтгүй"],["Гишүүн портууд, LACP-ийг шалгах"],["Гишүүн портыг засах","LACP тохиргоог засах"],AC]);
+E("CLK_LOCK_FAIL / CLK_NO_TRACE_MODE","Huawei","PTN","M","clk",1,
+["Frequency clock cannot lock to a reference; the NE is in holdover or free-run.",["All references lost","SSM quality too low","Clock configuration error"],["Check the clock source list and SSM","Check the reference ports"],["Restore a reference","Fix priorities and SSM settings"],"Auto-clears when locked."],
+["Давтамжийн цаг лавлахад түгжигдэж чадахгүй — NE holdover эсвэл free-run горимд байна.",["Бүх лавлах алдагдсан","SSM чанар хэт бага","Цагийн тохиргооны алдаа"],["Цагийн эх үүсвэрийн жагсаалт, SSM-ийг шалгах","Лавлах портуудыг шалгах"],["Лавлах эх үүсвэрийг сэргээх","Эрэмбэ, SSM тохиргоог засах"],"Түгжигдэхэд автоматаар арилна."]);
+E("TIME_LOCK_FAIL (PTP)","Huawei","PTN","M","clk",1,
+["1588v2 time synchronization failed; LTE/5G base stations may lose time sync.",["PTP master unreachable","Path asymmetry","Wrong PTP domain or profile"],["Check the PTP port state, domain and offset"],["Restore the PTP path","Correct the PTP settings or asymmetry compensation"],"Auto-clears when time locks."],
+["1588v2 цагийн синхрон амжилтгүй — LTE/5G суурь станц цагийн синхроноо алдаж болно.",["PTP master хүрэхгүй","Замын асимметр","PTP domain эсвэл profile буруу"],["PTP портын төлөв, domain, offset-ийг шалгах"],["PTP замыг сэргээх","PTP тохиргоо эсвэл асимметрийн нөхөлтийг засах"],"Цаг түгжигдэхэд автоматаар арилна."]);
+E("APS switch (tunnel 1:1)","Huawei","PTN","M","prot",1,
+["MPLS tunnel 1:1 APS moved traffic to the protection tunnel.",["Working tunnel LOCV/SD","Manual switch"],["Check alarms on the working tunnel path"],["Repair the working path","Clear manual commands"],"Clears after revert."],
+["MPLS туннелийн 1:1 APS траффикийг хамгаалалтын туннель рүү шилжүүлсэн.",["Үндсэн туннельд LOCV/SD","Гар шилжүүлэлт"],["Үндсэн туннелийн зам дээрх алармыг шалгах"],["Үндсэн замыг засах","Гар командыг цуцлах"],"Буцаж шилжсэний дараа арилна."]);
+E("IN_PWR_ABN (PTN)","Huawei","PTN","M","pwr",0,
+["Optical input power on a PTN port is out of the normal range.",["Span loss change, dirty connector","Wrong SFP type for the distance"],["Compare Rx power with the SFP range"],["Clean, add or remove an attenuator","Use the correct SFP"],ACE],
+["PTN портын оптик оролтын чадал хэвийн мужаас гадуур.",["Span-ий алдагдал өөрчлөгдсөн, коннектор бохир","Зайнд тохирохгүй SFP төрөл"],["Rx чадлыг SFP-ийн мужтай харьцуулах"],["Цэвэрлэх, аттенюатор нэмэх/хасах","Зөв SFP хэрэглэх"],AC]);
+E("CES_LOSPKT_EXC","Huawei","PTN","M","ber",1,
+["CES (E1 emulation) packet loss over the threshold; E1 errors and slips.",["Congestion or errors on the PSN path","Clock problem","Jitter buffer too small"],["Check the tunnel/PW path for errors","Check the clock lock state","Check the jitter buffer settings"],["Fix path errors or QoS","Fix the clock","Increase the jitter buffer"],"Auto-clears below threshold."],
+["CES (E1 эмуляц) пакет алдагдал босгоос давсан — E1 алдаа, slip гарна.",["PSN зам дээр ачаалал эсвэл алдаа","Цагийн асуудал","Jitter buffer хэт бага"],["Tunnel/PW зам дээрх алдааг шалгах","Цагийн түгжээний төлөвийг шалгах","Jitter buffer тохиргоог шалгах"],["Замын алдаа эсвэл QoS засах","Цагийг засах","Jitter buffer нэмэх"],"Босгоос доош буухад автоматаар арилна."]);
+// ZTE WDM
+E("Channel power deviation over threshold","ZTE","WDM","M","pwr",1,
+["OCh channel powers are unequal, or OMS total power differs from the expected value.",["Channel added or removed without power adjustment","Uneven tilt or gain","WSS/VOA problem"],["Check per-channel power with OPM","Check the amplifier tilt and gain"],["Run the power equalization/optimization","Adjust VOA, WSS attenuation or gain"],ACE],
+["OCh сувгуудын чадал жигд бус, эсвэл OMS нийт чадал хүлээгдэж буйгаас зөрүүтэй.",["Суваг нэмсэн/хассан ч чадал тохируулаагүй","Tilt эсвэл gain жигд бус","WSS/VOA-ийн асуудал"],["OPM-ээр сувгийн чадлыг шалгах","Өсгөгчийн tilt, gain-ийг шалгах"],["Чадлын тэнцвэржүүлэлт/оновчлолыг ажиллуулах","VOA, WSS аттенюаци эсвэл gain тохируулах"],AC]);
+E("WSS fault / ROADM port abnormal","ZTE","WDM","C","eqp",1,
+["Wavelength selective switch (WSS) module fault or port attenuation abnormal on a ROADM.",["WSS hardware fault","Configuration error on wavelength routing"],["Check WSS board alarms and per-port attenuation","Check the wavelength routing configuration"],["Correct the configuration","Replace the WSS board"],ACE],
+["ROADM дээр долгион сонгох свич (WSS) модуль гэмтсэн эсвэл портын аттенюаци хэвийн бус.",["WSS техникийн гэмтэл","Долгионы чиглүүлэлтийн тохиргооны алдаа"],["WSS самбарын аларм, портын аттенюацийг шалгах","Долгионы чиглүүлэлтийн тохиргоог шалгах"],["Тохиргоог засах","WSS самбарыг солих"],AC]);
+E("ODUk_TIM / ODUk_OCI / ODUk_LCK","ZTE","WDM","m","cfg",0,
+["ODUk trace mismatch, open connection (no cross-connect) or locked path.",["Wrong connection or TTI","Missing cross-connection","Lock left after a test"],["Compare TTI and cross-connections along the path"],["Correct the TTI or connection","Release the lock"],ACE],
+["ODUk мөр таарахгүй, нээлттэй холболт (cross-connect байхгүй) эсвэл түгжигдсэн зам.",["Буруу холболт эсвэл TTI","Cross-connection байхгүй","Тестийн дараа түгжээ үлдсэн"],["Зам дагуух TTI, cross-connection-ийг харьцуулах"],["TTI эсвэл холболтыг засах","Түгжээг цуцлах"],AC]);
+E("SNCP switch (ZTE)","ZTE","WDM","M","prot",0,
+["ODUk/OCh SNCP switched to the protection path.",["Working path failure or degradation","Manual switch"],["Check alarms on the working path"],["Repair the working path","Clear manual commands"],"Clears after revert."],
+["ODUk/OCh SNCP хамгаалалтын зам руу шилжсэн.",["Үндсэн зам тасарсан эсвэл доройтсон","Гар шилжүүлэлт"],["Үндсэн зам дээрх алармыг шалгах"],["Үндсэн замыг засах","Гар командыг цуцлах"],"Буцаж шилжсэний дараа арилна."]);
+E("Client Ethernet LOS / Link fault","ZTE","WDM","C","sig",0,
+["Client-side Ethernet port on an OTU lost signal, or a local/remote fault was received.",["Client router port down","Fiber or SFP fault","Remote fault from the far-end client"],["Check client Rx power and router port","Check the far-end client alarms"],["Fix the client link or SFP","Coordinate with the IP team"],ACE],
+["OTU-ийн client талын Ethernet порт дохиогоо алдсан, эсвэл local/remote fault хүлээн авсан.",["Client router порт унасан","Файбер эсвэл SFP гэмтэл","Эсрэг талын client-ээс remote fault ирсэн"],["Client Rx чадал, router портыг шалгах","Эсрэг талын client алармыг шалгах"],["Client холбоос эсвэл SFP-г засах","IP багтай зохицуулах"],AC]);
+E("ODUk TCM alarms (ZTE)","ZTE","WDM","m","maint",0,
+["Tandem connection monitoring AIS/BDI/LTC on a TCM segment.",["Fault inside the segment","TCM mode mismatch"],["Compare TCM settings at both ends"],["Fix the segment fault","Align the TCM configuration"],ACE],
+["TCM сегмент дээрх tandem connection хяналтын AIS/BDI/LTC.",["Сегмент дотор гэмтэл","TCM горим таарахгүй"],["Хоёр талын TCM тохиргоог харьцуулах"],["Сегментийн гэмтлийг засах","TCM тохиргоог ижил болгох"],AC]);
+E("Fan fault / Power fault / Temperature (ZTE WDM)","ZTE","WDM","M","eqp",0,
+["Equipment alarms on ZXONE/ZXWM: fan unit fault, power input failure or temperature over the threshold.",["Fan failure, dirty filter","One DC feed lost","Room cooling fault"],["Check the fan unit, both -48 V feeds and the room temperature"],["Replace the fan unit, restore the feed","Clean filters, fix cooling"],ACE],
+["ZXONE/ZXWM төхөөрөмжийн аларм — сэнсний блок гэмтсэн, тэжээлийн оролт тасарсан эсвэл температур босгоос давсан.",["Сэнс гэмтсэн, шүүлтүүр бохир","Нэг DC тэжээл тасарсан","Өрөөний хөргөлт гэмтсэн"],["Сэнсний блок, хоёр -48 В тэжээл, өрөөний температурыг шалгах"],["Сэнсний блок солих, тэжээлийг сэргээх","Шүүлтүүр цэвэрлэх, хөргөлтийг засах"],AC]);
+E("Optical module mismatch / not installed","ZTE","WDM","M","eqp",1,
+["The installed optical module doesn't match the configured type, or no module is detected.",["Wrong module type (rate, reach, wavelength)","Module not seated"],["Compare the configured and actual module in U31/ZENIC ONE"],["Install the correct module","Re-seat it"],ACE],
+["Суулгасан оптик модуль тохируулсан төрөлтэй таарахгүй, эсвэл модуль илрэхгүй байна.",["Модулийн төрөл буруу (хурд, зай, долгионы урт)","Модуль бүрэн суугаагүй"],["U31/ZENIC ONE дээр тохируулсан ба бодит модулийг харьцуулах"],["Зөв модуль суулгах","Дахин суулгах"],AC]);
+// ZTE PTN
+E("LAG member down","ZTE","PTN","m","prot",0,
+["One LAG member port is down on ZXCTN.",["Member port LOS","LACP failure"],["Check the member ports and LACP state"],["Fix the member port","Correct the LACP settings"],ACE],
+["ZXCTN дээр LAG-ийн нэг гишүүн порт унасан.",["Гишүүн портын LOS","LACP амжилтгүй"],["Гишүүн портууд, LACP-ийн төлөвийг шалгах"],["Гишүүн портыг засах","LACP тохиргоог засах"],AC]);
+E("ERPS ring switch","ZTE","PTN","M","prot",0,
+["ERPS (G.8032) ring protection switched; the RPL is unblocked.",["A ring link failed","Manual or forced switch"],["Find the failed ring link (port LOS)","Check the ERPS state on the ring nodes"],["Repair the ring link","Clear manual commands"],"Clears after WTR revert."],
+["ERPS (G.8032) цагираг хамгаалалт шилжсэн — RPL нээгдсэн.",["Цагирагийн нэг холбоос тасарсан","Гар эсвэл албадмал шилжүүлэлт"],["Тасарсан холбоосыг олох (портын LOS)","Цагирагийн зангилаануудын ERPS төлөвийг шалгах"],["Цагирагийн холбоосыг засах","Гар командыг цуцлах"],"WTR хугацааны дараа буцаж арилна."]);
+E("BFD session down","ZTE","PTN","M","sig",0,
+["BFD session to the peer went down; fast-failure detection triggered.",["Link or path failure","BFD timer or discriminator mismatch","High CPU dropping BFD packets"],["Check the path and port alarms","Compare BFD parameters at both ends","Check the CPU load"],["Fix the path","Correct the BFD settings"],"Auto-clears when the session is up."],
+["Эсрэг талтай BFD сесс унасан — хурдан гэмтэл илрүүлэлт идэвхжсэн.",["Холбоос эсвэл зам тасарсан","BFD таймер эсвэл discriminator таарахгүй","CPU ачаалал өндөр тул BFD пакет хаягдаж байна"],["Зам, портын алармыг шалгах","Хоёр талын BFD параметрийг харьцуулах","CPU ачааллыг шалгах"],["Замыг засах","BFD тохиргоог засах"],"Сесс босоход автоматаар арилна."]);
+E("Tunnel down / PW down","ZTE","PTN","C","sig",0,
+["The tunnel or pseudowire operational state is down; services are lost.",["Path link failure","Configuration error, label conflict","Peer node problem"],["Check the tunnel path and port alarms","Check the configuration on both ends"],["Fix the link","Correct the configuration"],"Auto-clears when the tunnel/PW is up."],
+["Туннель эсвэл pseudowire-ийн ажиллах төлөв унасан — үйлчилгээ тасарсан.",["Замын холбоос тасарсан","Тохиргооны алдаа, label давхардсан","Эсрэг зангилааны асуудал"],["Туннелийн зам, портын алармыг шалгах","Хоёр талын тохиргоог шалгах"],["Холбоосыг засах","Тохиргоог засах"],"Туннель/PW босоход автоматаар арилна."]);
+E("Tunnel SD / LM packet loss over threshold","ZTE","PTN","M","ber",1,
+["Tunnel performance degraded: packet loss measured by OAM LM is over the threshold.",["Errors or congestion on the path","Bad optical link"],["Check CRC and Rx power on the path ports","Check QoS queues"],["Fix the bad link","Adjust QoS or capacity"],"Auto-clears below threshold."],
+["Туннелийн гүйцэтгэл доройтсон — OAM LM-ээр хэмжсэн пакет алдагдал босгоос давсан.",["Зам дээр алдаа эсвэл ачаалал","Оптик холбоос муу"],["Замын портуудын CRC, Rx чадлыг шалгах","QoS дарааллыг шалгах"],["Муу холбоосыг засах","QoS эсвэл багтаамжийг тохируулах"],"Босгоос доош буухад автоматаар арилна."]);
+E("Rx optical power low / high (PTN)","ZTE","PTN","M","pwr",0,
+["Port Rx optical power is outside the module's range (from DDM).",["Dirty connector, span change","Wrong SFP reach","No attenuator on a short link"],["Compare Rx power with the SFP specification"],["Clean, add or remove an attenuator","Use the correct SFP"],ACE],
+["Портын Rx оптик чадал модулийн мужаас гадуур (DDM-ээс).",["Коннектор бохир, span өөрчлөгдсөн","SFP-ийн зай буруу","Богино холбоост аттенюатор байхгүй"],["Rx чадлыг SFP-ийн үзүүлэлттэй харьцуулах"],["Цэвэрлэх, аттенюатор нэмэх/хасах","Зөв SFP хэрэглэх"],AC]);
+E("Optical module type mismatch","ZTE","PTN","M","eqp",1,
+["The SFP/QSFP type doesn't match the port configuration or isn't supported.",["Wrong speed module","Third-party module not supported"],["Check the module info in DDM against the port config"],["Install a supported module of the correct type"],ACE],
+["SFP/QSFP-ийн төрөл портын тохиргоотой таарахгүй эсвэл дэмжигдэхгүй.",["Хурд буруу модуль","Гуравдагч талын модуль дэмжигдэхгүй"],["DDM дээрх модулийн мэдээллийг портын тохиргоотой харьцуулах"],["Зөв төрлийн, дэмжигдэх модуль суулгах"],AC]);
+E("CPU / Memory utilization high","ZTE","PTN","m","eqp",0,
+["Control board CPU or memory usage is over the threshold; OAM and protocols may become unstable.",["Broadcast storm or loop","Too many OAM sessions with short intervals","Software issue"],["Check the CPU per process and port traffic for storms"],["Stop the loop or storm","Increase the OAM intervals","Upgrade or patch the software"],ACE],
+["Удирдлагын самбарын CPU эсвэл санах ойн ачаалал босгоос давсан — OAM, протоколууд тогтворгүй болж болно.",["Broadcast шуурга эсвэл loop","Богино интервалтай OAM сесс хэт олон","Програм хангамжийн асуудал"],["Процесс бүрийн CPU, порт дээрх шуургыг шалгах"],["Loop эсвэл шуургыг зогсоох","OAM интервалыг нэмэх","Програмыг шинэчлэх эсвэл patch хийх"],AC]);
+E("SSM quality degraded","ZTE","PTN","m","clk",0,
+["The received SSM quality level dropped (for example PRC → SEC); the clock may switch source.",["Upstream lost its primary reference","SSM configuration wrong"],["Trace the clock chain upstream","Check the SSM settings"],["Restore the upstream reference","Correct the SSM configuration"],ACE],
+["Хүлээн авсан SSM чанарын түвшин буурсан (жишээ нь PRC → SEC) — цаг эх үүсвэрээ солиж болно.",["Upstream үндсэн лавлахаа алдсан","SSM тохиргоо буруу"],["Цагийн гинжийг upstream чиглэлд мөрдөх","SSM тохиргоог шалгах"],["Upstream лавлахыг сэргээх","SSM тохиргоог засах"],AC]);
+E("PTP time offset over threshold","ZTE","PTN","M","clk",0,
+["1588v2 time offset from the master exceeds the threshold.",["Fiber asymmetry (different TX/RX lengths)","Path change after protection switch","Grandmaster or GPS problem"],["Check the offset and mean path delay history","Check whether the path changed"],["Set asymmetry compensation","Fix the GM/GPS"],"Auto-clears when offset is normal."],
+["1588v2 цагийн master-аас зөрөх утга босгоос давсан.",["Файберын асимметр (TX/RX урт өөр)","Хамгаалалт шилжсэний дараа зам өөрчлөгдсөн","Grandmaster эсвэл GPS-ийн асуудал"],["Offset болон mean path delay-ийн түүхийг шалгах","Зам өөрчлөгдсөн эсэхийг шалгах"],["Асимметрийн нөхөлт тохируулах","GM/GPS-ийг засах"],"Offset хэвийн болоход автоматаар арилна."]);
+// ZTE microwave
+E("TX power abnormal","ZTE","MW","M","pwr",0,
+["ODU transmit power is outside the configured value.",["ODU PA fault","ATPC setting","High temperature"],["Compare TX power with config","Check ODU temperature"],["Correct the setting","Replace the ODU"],ACE],
+["ODU-ийн дамжуулах чадал тохируулсан утгаас гадуур.",["ODU PA гэмтэл","ATPC тохиргоо","Температур өндөр"],["TX чадлыг тохиргоотой харьцуулах","ODU-ийн температурыг шалгах"],["Тохиргоог засах","ODU солих"],AC]);
+E("Modem fault / IF signal loss","ZTE","MW","C","eqp",0,
+["Modem board fault or IF signal lost between the IDU and ODU.",["Modem board fault","IF cable fault","ODU fault"],["Check board LEDs and IF cable","Swap to a spare modem if available"],["Replace the modem board","Repair the IF cable or ODU"],ACE],
+["Модем самбарын гэмтэл эсвэл IDU, ODU хооронд IF дохио алдагдсан.",["Модем самбар гэмтсэн","IF кабелийн гэмтэл","ODU гэмтэл"],["Самбарын LED, IF кабелийг шалгах","Нөөц модем байвал сольж шалгах"],["Модем самбар солих","IF кабель эсвэл ODU-г засах"],AC]);
+E("Interference detected","ZTE","MW","M","ber",1,
+["Received noise or interference is high: errors appear while RSL looks normal.",["Another link on the same frequency","Frequency reuse problem","Wrong polarization"],["Mute the far-end TX and check the remaining RSL","Check the frequency plan"],["Change frequency or polarization","Coordinate with the regulator or other operators"],ACE],
+["Хүлээн авсан шуугиан эсвэл саатал өндөр — RSL хэвийн харагдаж байхад алдаа гарна.",["Ижил давтамжтай өөр холбоос","Давтамжийн дахин ашиглалтын асуудал","Поляризаци буруу"],["Эсрэг талын TX-ийг mute хийж үлдсэн RSL-ийг шалгах","Давтамжийн төлөвлөгөөг шалгах"],["Давтамж эсвэл поляризаци солих","Зохицуулагч эсвэл бусад оператортой зохицуулах"],AC]);
+E("ATPC at maximum power","ZTE","MW","W","pwr",1,
+["ATPC has raised TX power to its maximum; there is no margin left.",["Deep fading","Antenna misalignment","Feeder loss"],["Check the RSL history and alignment"],["Realign the antenna or repair the feeder"],"Auto-clears when power steps down."],
+["ATPC TX чадлыг дээд хэмжээнд хүргэсэн — нөөц үлдээгүй.",["Хүчтэй fading","Антенн хазайсан","Feeder-ийн алдагдал"],["RSL-ийн түүх, антенны тохируулгыг шалгах"],["Антенн дахин тааруулах эсвэл feeder засах"],"Чадал буухад автоматаар арилна."]);
+E("Ethernet LOS / E1 LOS (ZTE MW)","ZTE","MW","C","sig",0,
+["Ethernet or E1 port on a ZXMW IDU lost signal.",["Cable or SFP fault","Connected equipment down"],["Check the port and connected device"],["Replace the cable/SFP","Fix the connected equipment"],ACE],
+["ZXMW IDU дээрх Ethernet эсвэл E1 порт дохиогоо алдсан.",["Кабель эсвэл SFP гэмтэл","Холбогдсон төхөөрөмж унасан"],["Порт, холбогдсон төхөөрөмжийг шалгах"],["Кабель/SFP солих","Холбогдсон төхөөрөмжийг засах"],AC]);
+E("Temperature high (IDU/ODU)","ZTE","MW","M","eqp",0,
+["IDU or ODU temperature is over the threshold.",["Fan fault","Hot shelter or direct sun on the ODU"],["Check fans and the shelter temperature"],["Fix cooling, clean filters"],"Auto-clears when temperature drops."],
+["IDU эсвэл ODU-ийн температур босгоос давсан.",["Сэнс гэмтсэн","Байр халуун эсвэл ODU-д нар шууд тусч байна"],["Сэнс, байрны температурыг шалгах"],["Хөргөлтийг засах, шүүлтүүр цэвэрлэх"],"Температур буурахад автоматаар арилна."]);
+
+X.forEach(x=>{
+  EN.push({n:x.n,v:x.v,t:x.t,s:x.s,c:x.c,chk:!!x.chk,d:x.en[0],r:x.en[1],k:x.en[2],f:x.en[3],cl:x.en[4]});
+  MN.push({d:x.mn[0],r:x.mn[1],k:x.mn[2],f:x.mn[3],cl:x.mn[4]});
+});
+{const VO={Huawei:0,ZTE:1},TO={WDM:0,MW:1,PTN:2};
+const idx=EN.map((a,i)=>i).sort((a,b)=>VO[EN[a].v]-VO[EN[b].v]||TO[EN[a].t]-TO[EN[b].t]||a-b);
+const e2=idx.map(i=>EN[i]),m2=idx.map(i=>MN[i]);EN.length=0;MN.length=0;EN.push(...e2);MN.push(...m2);}
+const CATL={en:{sig:"Signal loss",maint:"AIS / BDI / RDI",ber:"Errors / quality",pwr:"Power level",eqp:"Equipment",dcn:"Management / OSC",prot:"Protection",clk:"Clock",cfg:"Config mismatch"},
+mn:{sig:"Дохио алдагдал",maint:"AIS / BDI / RDI",ber:"Алдаа / чанар",pwr:"Чадлын түвшин",eqp:"Төхөөрөмж",dcn:"Удирдлага / OSC",prot:"Хамгаалалт",clk:"Цаг синхрон",cfg:"Тохиргоо зөрсөн"}};
+
+const POWER=[
+{n:"10G SFP+ LR (10 km, 1310 nm)",tx:"−8.2 … +0.5 dBm",rx:"−14.4 … +0.5 dBm",en:"IEEE 802.3 values; most modules Tx ≈ −3…−1 dBm.",mn:"IEEE 802.3 утга; ихэнх модуль Tx ≈ −3…−1 dBm."},
+{n:"10G SFP+ ER (40 km, 1550 nm)",tx:"−4.7 … +4.0 dBm",rx:"−15.8 … −1.0 dBm",en:"Short links need an attenuator (overload −1 dBm).",mn:"Богино холбоост аттенюатор хэрэгтэй (overload −1 dBm)."},
+{n:"1G SFP LX (10 km)",tx:"−9.5 … −3 dBm",rx:"≈ −20 … −3 dBm",en:"Sensitivity varies by vendor (−19 to −23 dBm).",mn:"Мэдрэмж үйлдвэрлэгчээс хамаарна (−19…−23 dBm)."},
+{n:"100G QSFP28 LR4 (per lane)",tx:"−4.3 … +4.5 dBm",rx:"−10.6 … +4.5 dBm",en:"Check all 4 lanes in DDM, not only total power.",mn:"DDM дээр нийт чадал биш, 4 lane тус бүрийг шалгах."},
+{n:"Coherent 100G/200G line (OTU)",tx:"≈ −5 … +1 dBm",rx:"≈ −18 … 0 dBm",en:"OSNR matters more than power; watch pre-FEC BER.",mn:"Чадлаас илүү OSNR чухал; pre-FEC BER-ийг хянах."},
+{n:"OA booster output (per channel)",tx:"≈ +1 … +4 dBm/ch",rx:"—",en:"Total = per-ch + 10·log(N). 40 ch at +1 dBm/ch ≈ +17 dBm.",mn:"Нийт = сувгийн чадал + 10·log(N). 40 суваг +1 dBm/ch ≈ +17 dBm."},
+{n:"OA pre-amp input (per channel)",tx:"—",rx:"≈ −25 … −10 dBm/ch",en:"Low input → low OSNR → BEFFEC_EXC.",mn:"Оролт бага → OSNR бага → BEFFEC_EXC."},
+{n:"OSC (1510 nm)",tx:"≈ −5 … 0 dBm",rx:"sens. ≈ −45 … −48 dBm",en:"OSC survives long spans; OSC_LOS + MUT_LOS together = fiber cut.",mn:"OSC урт span-д ажиллана; OSC_LOS + MUT_LOS хамт = файбер тасарсан."},
+{n:"Fiber G.652",tx:"—",rx:"—",en:"≈ 0.20–0.25 dB/km @1550, ≈ 0.35 dB/km @1310; connector 0.3–0.5 dB; splice ≤ 0.1 dB.",mn:"≈ 0.20–0.25 dB/км @1550, ≈ 0.35 dB/км @1310; коннектор 0.3–0.5 dB; гагнаас ≤ 0.1 dB."},
+{n:"Microwave RSL",tx:"≈ +15 … +28 dBm",rx:"normal ≈ −35 … −50 dBm",en:"Threshold depends on modulation: QPSK ≈ −88, 256QAM ≈ −70, 1024QAM ≈ −62 dBm. Keep ≥ 30 dB fade margin; RSL 3+ dB below plan in clear sky = check alignment.",mn:"Босго модуляцаас хамаарна: QPSK ≈ −88, 256QAM ≈ −70, 1024QAM ≈ −62 dBm. Fade margin ≥ 30 dB; цэлмэг үед RSL төлөвлөснөөс 3+ dB бага бол антенн шалгах."}
+];
+
+const CH=[
+{id:"wdm",en:"WDM fiber cut",mn:"WDM файбер тасралт",steps:[
+{k:"C",w:{en:"Line fiber A → B cut",mn:"A → B line файбер тасарсан"},p:{en:"The physical root. No alarm for this step itself.",mn:"Физик үндсэн шалтгаан. Энэ алхамд аларм гардаггүй."},c:[]},
+{k:"C",w:{en:"Site B — FIU / OA input",mn:"B станц — FIU / OA оролт"},p:{en:"Root alarms. Main path and OSC both lost.",mn:"Үндсэн аларм. Үндсэн зам ба OSC хоёулаа алдагдсан."},c:["MUT_LOS","OSC_LOS","LOS","OSC LOS"]},
+{k:"W",w:{en:"Site B — OTU line ports (all channels)",mn:"B станц — OTU line портууд (бүх суваг)"},p:{en:"Every wavelength on the span loses light. NMS often marks these as correlated.",mn:"Span дээрх бүх долгион гэрэлгүй болно. NMS ихэвчлэн correlated гэж тэмдэглэнэ."},c:["R_LOS","OTU_LOF"]},
+{k:"W",w:{en:"Downstream — client side / far end of each service",mn:"Доош чиглэл — client тал / үйлчилгээ бүрийн эсрэг үзүүр"},p:{en:"AIS sent forward instead of traffic. Client routers see link down.",mn:"Траффикийн оронд AIS дамжина. Client router link down харна."},c:["ODUk_PM_AIS","OTU_AIS","ODUk_AIS"]},
+{k:"W",w:{en:"Back at Site A — OTU boards",mn:"A станц руу буцаж — OTU самбарууд"},p:{en:"B reports the defect backward.",mn:"B гэмтлийг буцааж мэдээлнэ."},c:["OTU_BDI","ODUk_PM_BDI","ODUk_BDI"]},
+{k:"W",w:{en:"Site A — reverse direction (ALS/APR)",mn:"A станц — эсрэг чиглэл (ALS/APR)"},p:{en:"B shuts its booster toward A for safety, so A also shows MUT_LOS. Both directions look down even if only one fiber is cut.",mn:"B аюулгүй байдлын үүднээс A руу booster-оо унтраана, тиймээс A дээр бас MUT_LOS гарна. Нэг файбер л тасарсан ч хоёр чиглэл унасан мэт харагдана."},c:["MUT_LOS","APR/ALS active (Laser shutdown)"]},
+{k:"W",w:{en:"Management and protection",mn:"Удирдлага ба хамгаалалт"},p:{en:"If OSC was the only DCN path, NEs behind B go unreachable. With OLP, traffic switches and only the working path stays down.",mn:"OSC цорын ганц DCN зам байсан бол B-ийн цаадах NE холбогдохгүй. OLP байвал траффик шилжиж, зөвхөн үндсэн зам унасан хэвээр үлдэнэ."},c:["NE_COMMU_BREAK","OLP_PS"]}],
+lesson:{en:"Repair the fiber and everything clears in reverse order. Locate the cut with OTDR from the site that sees MUT_LOS first in time.",mn:"Файберыг засахад бүх аларм урвуу дарааллаар арилна. Цаг хугацаагаар MUT_LOS хамгийн түрүүнд гарсан станцаас OTDR хийж тасархайг олно."}},
+{id:"mw",en:"Microwave link down",mn:"Микродолгион унасан",steps:[
+{k:"m",w:{en:"Early warning — before the outage",mn:"Урьдчилсан анхааруулга — тасрахаас өмнө"},p:{en:"RSL falling, modulation stepping down. Rain fade or slow misalignment.",mn:"RSL буурч, модуляц доошилно. Борооны fading эсвэл антенн аажмаар хазайх."},c:["RADIO_RSL_LOW","AM_DOWNSHIFT","ACM downshift","RSL below threshold"]},
+{k:"C",w:{en:"Site B — receiving end",mn:"B станц — хүлээн авах тал"},p:{en:"Root alarm. Modem cannot frame the signal.",mn:"Үндсэн аларм. Модем дохионы фреймийг олохгүй."},c:["MW_LOF","Radio LOF (Modem loss of frame)"]},
+{k:"W",w:{en:"Site A — transmitting end",mn:"A станц — илгээх тал"},p:{en:"B reports the defect back to A.",mn:"B гэмтлийг A руу буцааж мэдээлнэ."},c:["MW_RDI","Radio BER high / Remote defect"]},
+{k:"W",w:{en:"Services and protection",mn:"Үйлчилгээ ба хамгаалалт"},p:{en:"1+1 HSB switches to standby; Ethernet ports may go down with link-loss forwarding.",mn:"1+1 HSB нөөц рүү шилжинэ; link-loss forwarding-тэй бол Ethernet порт унана."},c:["RPS_INDI","ETH_LOS"]}],
+lesson:{en:"Check RSL history first: a slow drop over days = alignment or feeder; a sharp dip during rain = fading. Compare both ends before climbing the tower.",mn:"Эхлээд RSL-ийн түүхийг харна: хэдэн өдрөөр аажим буурсан = антенн эсвэл feeder; бороо орох үед огцом унасан = fading. Цамхагт гарахаас өмнө хоёр талыг харьцуулна."}},
+{id:"ptn",en:"PTN link down",mn:"PTN холбоос унасан",steps:[
+{k:"C",w:{en:"NNI port between PTN A and B",mn:"PTN A ба B хоорондын NNI порт"},p:{en:"Root alarm on the physical port (fiber or SFP fault).",mn:"Физик порт дээрх үндсэн аларм (файбер эсвэл SFP гэмтэл)."},c:["Port LOS / Ethernet link down","ETH_LOS"]},
+{k:"W",w:{en:"Tunnel / PW end points (may be far NEs)",mn:"Tunnel / PW төгсгөлийн цэгүүд (алслагдсан NE байж болно)"},p:{en:"Every tunnel and PW whose path crossed that link loses CCM.",mn:"Тухайн холбоосоор дамжсан бүх tunnel, PW CCM алдана."},c:["Tunnel/PW CCM LOC"]},
+{k:"W",w:{en:"Opposite MEP",mn:"Эсрэг талын MEP"},p:{en:"Reports remote defect back.",mn:"Алсын гэмтлийг буцааж мэдээлнэ."},c:["MEP RDI"]},
+{k:"m",w:{en:"Protection",mn:"Хамгаалалт"},p:{en:"1:1 APS moves traffic to the protection tunnel; services restore in < 50 ms.",mn:"1:1 APS траффикийг хамгаалалтын tunnel руу шилжүүлнэ; үйлчилгээ < 50 мс-д сэргэнэ."},c:["Tunnel APS switch"]},
+{k:"W",w:{en:"Unprotected CES services",mn:"Хамгаалалтгүй CES үйлчилгээ"},p:{en:"Far-end E1 sends AIS toward BTS/customer.",mn:"Эсрэг талын E1 BTS/хэрэглэгч рүү AIS илгээнэ."},c:["E1 LOS / AIS (CES)"]}],
+lesson:{en:"Many LOC alarms on different NEs at the same time usually point to one shared link. Find which physical port they all cross.",mn:"Өөр өөр NE дээр нэгэн зэрэг олон LOC гарвал ихэвчлэн нэг нийтлэг холбоос шалтгаан болдог. Бүгд аль физик портоор дамждагийг олох."}}
+];
+
+Object.assign(T.en,{chk:"Check version",chkT:"Exact name may differ by software release",cat:"Category",chH:"How alarms spread",chP:"One fault raises many alarms. Root alarms are red, consequences blue. Tap an alarm name to open its card.",root:"Root",cons:"Consequence",early:"Early warning",lesson:"Tip:",
+pwH:"Typical optical and radio values",pwP:"Quick reference for “is this power OK?”. Typical values only — confirm with the board datasheet and NMS thresholds.",p0:"Type",p1:"Tx (output)",p2:"Rx range / sensitivity",p3:"Notes",
+csH:"Field cases",csP:"Team members share faults they solved: what was seen, the real root cause and how it was fixed.",csNew:"+ Add a case",cq:"Search cases — alarm, site, cause",
+fTitle:"Title",fVendor:"Vendor",fTech:"Technology",fAlarms:"Alarms (comma separated)",fSite:"Site / NE (optional)",fSym:"Symptom — what was seen",fCause:"Real root cause",fFix:"How it was fixed",fLesson:"Lesson learned (optional)",fSave:"Save",fCancel:"Cancel",
+fNote:"Your name is shown with your case. Don't enter passwords, IP addresses or customer data.",csLoad:"Loading…",csEmpty:"No cases yet. Add the first one.",csNone:"No cases match.",csOff:"Case sharing works when you are signed in to Claude and open this page from its link.",csErr:"Could not load cases. Try again later.",
+dSym:"Symptom",dCause:"Root cause",dFix:"Fix",dLesson:"Lesson",dAlarms:"Alarms",edit:"Edit",del:"Delete",delQ:"Delete this case?",yes:"Yes, delete",saving:"Saving…",saved:"Saved.",saveErr:"Could not save. You may only have view access.",need:"Fill in title, symptom, cause and fix.",rel:"Field cases",someone:"Someone"});
+Object.assign(T.mn,{chk:"Хувилбараар шалгах",chkT:"Яг нэр нь програмын хувилбараас хамаарч өөр байж болно",cat:"Ангилал",chH:"Аларм хэрхэн дамждаг вэ",chP:"Нэг гэмтэл олон аларм үүсгэдэг. Үндсэн аларм улаан, үр дагавар аларм цэнхэр. Алармын нэр дээр дарж тухайн картыг нээнэ.",root:"Үндсэн",cons:"Үр дагавар",early:"Урьдчилсан",lesson:"Зөвлөгөө:",
+pwH:"Ердийн оптик ба радио утгууд",pwP:"«Энэ чадал хэвийн үү?» гэдэгт хурдан хариулах лавлах. Ердийн утга — самбарын datasheet болон NMS-ийн босгоор баталгаажуулна уу.",p0:"Төрөл",p1:"Tx (гаралт)",p2:"Rx муж / мэдрэмж",p3:"Тайлбар",
+csH:"Бодит тохиолдол",csP:"Багийн гишүүд шийдсэн гэмтлээ хуваалцана: юу харагдсан, жинхэнэ шалтгаан юу байсан, хэрхэн засав.",csNew:"+ Тохиолдол нэмэх",cq:"Тохиолдол хайх — аларм, байршил, шалтгаан",
+fTitle:"Гарчиг",fVendor:"Үйлдвэрлэгч",fTech:"Технологи",fAlarms:"Алармууд (таслалаар)",fSite:"Байршил / NE (заавал биш)",fSym:"Шинж тэмдэг — юу харагдсан",fCause:"Жинхэнэ шалтгаан",fFix:"Хэрхэн шийдсэн",fLesson:"Сургамж (заавал биш)",fSave:"Хадгалах",fCancel:"Болих",
+fNote:"Таны нэр тохиолдлын хамт харагдана. Нууц үг, IP хаяг, хэрэглэгчийн мэдээлэл бүү оруулаарай.",csLoad:"Ачаалж байна…",csEmpty:"Одоогоор тохиолдол алга. Эхнийхийг нэмээрэй.",csNone:"Тохирох тохиолдол олдсонгүй.",csOff:"Тохиолдол хуваалцах нь Claude-д нэвтэрч, энэ хуудсыг холбоосоор нь нээсэн үед ажиллана.",csErr:"Тохиолдлуудыг ачаалж чадсангүй. Дараа дахин оролдоно уу.",
+dSym:"Шинж тэмдэг",dCause:"Шалтгаан",dFix:"Шийдэл",dLesson:"Сургамж",dAlarms:"Аларм",edit:"Засах",del:"Устгах",delQ:"Энэ тохиолдлыг устгах уу?",yes:"Тийм, устга",saving:"Хадгалж байна…",saved:"Хадгаллаа.",saveErr:"Хадгалж чадсангүй. Танд зөвхөн харах эрх байж магадгүй.",need:"Гарчиг, шинж тэмдэг, шалтгаан, шийдлийг бөглөнө үү.",rel:"Бодит тохиолдол",someone:"Хэн нэгэн"});
+
+let lang="mn";try{const s=localStorage.getItem("alarm-lang");if(s==="en"||s==="mn")lang=s}catch(e){}
+const st={v:"All",t:"All",s:"All",c:"All",q:""};
+let chain="wdm";
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const data=()=>lang==="en"?EN:EN.map((a,i)=>Object.assign({},a,MN[i]));
+
+function chips(){
+  const L=T[lang];
+  const mk=(el,key,label,opts)=>{el.innerHTML=`<b>${label}</b>`+opts.map(o=>`<button class="chip" data-k="${key}" data-v="${o[0]}" aria-pressed="${st[key]===o[0]}">${o[1]}</button>`).join('')};
+  mk($('fv'),'v',L.vendor,[["All",L.all],["Huawei","Huawei"],["ZTE","ZTE"]]);
+  mk($('ft'),'t',L.tech,[["All",L.all],["WDM","WDM/OTN"],["MW",L.mw],["PTN","PTN"]]);
+  mk($('fs'),'s',L.sev,[["All",L.all],["C",L.sC],["M",L.sM],["m",L.sm],["W",L.sW]]);
+  mk($('fc'),'c',L.cat,[["All",L.all],...Object.entries(CATL[lang])]);
+}
+const codesOf=n=>n.split(" / ").map(s=>s.trim().toLowerCase());
+function render(){
+  const L=T[lang],q=st.q.toLowerCase().trim(),D=data();
+  const R=D.filter((a,i)=>(st.v==="All"||a.v===st.v)&&(st.t==="All"||a.t===st.t)&&(st.s==="All"||a.s===st.s)&&(st.c==="All"||a.c===st.c)&&
+    (!q||[a.n,a.d,...a.r,...a.k,...a.f,EN[i].d].join(' ').toLowerCase().includes(q)));
+  $('count').textContent=`${R.length} ${L.of} ${D.length} ${L.alarms}`;
+  $('list').innerHTML=R.length?R.map(a=>`<details class="card" style="--sev:var(--${a.s})">
+<summary><span class="nm">${esc(a.n)}</span><span class="tags"><span class="tag s">${L["s"+a.s]}</span><span class="tag">${a.v}</span><span class="tag">${a.t==="MW"?L.mw:a.t}</span>${a.chk?`<span class="tag" title="${L.chkT}">${L.chk}</span>`:""}</span><span class="dsc">${esc(a.d)}</span></summary>
+<div class="body">
+<div><h3>${L.hc}</h3><ul>${a.r.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+<div><h3>${L.hk}</h3><ol>${a.k.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
+<div><h3>${L.hf}</h3><ol>${a.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
+<div class="clr"><b>${L.hcl}</b> ${esc(a.cl)}</div>
+</div></details>`).join(''):`<div class="empty">${L.empty}</div>`;
+}
+function mapTbl(){
+  const tb=document.querySelector('#maptbl tbody');
+  tb.innerHTML=MAP.map((r,i)=>`<tr><td>${esc(FAULT[lang][i])}</td>${r.map(c=>`<td>${c==="—"?"—":`<code>${esc(c)}</code>`}</td>`).join('')}</tr>`).join('');
+  const hd=[...document.querySelectorAll('#maptbl thead th')].map(th=>th.textContent);
+  for(const tr of tb.rows)[...tr.cells].forEach((c,i)=>c.dataset.l=hd[i]);
+}
+function apply(){
+  const L=T[lang];
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{if(L[el.dataset.t]!=null)el.innerHTML=L[el.dataset.t]});
+  $('q').placeholder=L.q;
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  chips();mapTbl();powerTbl();chains();render();
+}
+function powerTbl(){
+  const tb=document.querySelector('#pwTbl tbody');
+  tb.innerHTML=POWER.map(p=>`<tr><td>${esc(p.n)}</td><td style="white-space:nowrap">${esc(p.tx)}</td><td style="white-space:nowrap">${esc(p.rx)}</td><td>${esc(p[lang])}</td></tr>`).join('');
+  const hd=[...document.querySelectorAll('#pwTbl thead th')].map(th=>th.textContent);
+  for(const tr of tb.rows)[...tr.cells].forEach((c,i)=>c.dataset.l=hd[i]);
+}
+function chains(){
+  const L=T[lang],c=CH.find(x=>x.id===chain);
+  $('chTabs').innerHTML=CH.map(x=>`<button class="chip" data-ch="${x.id}" aria-pressed="${x.id===chain}">${esc(x[lang])}</button>`).join('');
+  const role={C:L.root,W:L.cons,m:L.early};
+  $('flow').innerHTML=c.steps.map(s=>`<li class="step" style="--k:var(--${s.k})"><div class="sh"><span class="where">${esc(s.w[lang])}</span><span class="role">${role[s.k]}</span></div><p>${esc(s.p[lang])}</p>${s.c.length?`<div class="codes">${s.c.map(x=>`<button class="code" data-go="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}</li>`).join('');
+  $('lesson').innerHTML=`<b>${L.lesson}</b> ${esc(c.lesson[lang])}`;
+}
+function goAlarm(code){
+  const lc=code.toLowerCase();
+  st.v=st.t=st.s=st.c="All";st.q=code;$('q').value=code;chips();render();
+  const all=[...document.querySelectorAll('#list details')];
+  const d=all.find(x=>codesOf(x.querySelector('.nm').textContent).some(c=>c===lc||c.startsWith(lc+" ")))||all[0];
+  if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-ch],[data-go]');if(!t)return;
+  if(t.dataset.ch){chain=t.dataset.ch;chains();}
+  else if(t.dataset.go)goAlarm(t.dataset.go);
+});
+
+
+document.querySelector('.lang').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;
+  try{localStorage.setItem("alarm-lang",lang)}catch(err){}
+  apply();
+});
+document.querySelector('.bar').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  st[b.dataset.k]=b.dataset.v;
+  document.querySelectorAll(`.chip[data-k="${b.dataset.k}"]`).forEach(c=>c.setAttribute('aria-pressed',c===b));
+  render();
+});
+$('q').addEventListener('input',e=>{st.q=e.target.value;render();});
+if(MN.length!==EN.length)console.warn("MN/EN length mismatch",MN.length,EN.length);
+apply();
+}
+</script>
+</body>
+</html>
